@@ -1,0 +1,102 @@
+/* src/styles/Mvp.module.css
+   Editorial method beat. Hairline rules bracket the heading + columns and draw
+   on scroll. Neutral only — no orange. Semantic tokens throughout. */
+
+.section {
+  position: relative;
+  overflow: clip;
+  padding-block: var(--space-section-xl);
+  padding-inline: var(--space-inset-xl);
+  background: var(--surface-bg-canvas);
+}
+
+.ambient {
+  position: absolute;
+  inset: -10%;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    50% 40% at 50% 50%,
+    color-mix(in srgb, var(--color-neutral-900) 70%, transparent),
+    transparent 70%
+  );
+}
+
+.inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-section-sm);
+  max-inline-size: 1100px;
+  margin-inline: auto;
+}
+
+/* hairline rule that draws left→right */
+.rule {
+  display: block;
+  inline-size: 100%;
+  block-size: var(--stroke-width-default);
+  background: var(--border-default);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.heading {
+  margin: 0;
+  font-family: var(--font-family-heading, var(--font-syne));
+  font-weight: 700;
+  font-size: var(--font-size-4xl);
+  line-height: var(--line-height-4xl);
+  letter-spacing: var(--letter-spacing-tighter);
+  text-transform: uppercase;
+  color: var(--text-default);
+  max-inline-size: 18ch;
+}
+
+/* ---- Columns ---------------------------------------------------------- */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-section-sm);
+}
+
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-stack-md);
+  min-inline-size: 0;
+}
+
+.colTitle {
+  margin: 0;
+  font-family: var(--font-family-heading, var(--font-syne));
+  font-weight: 700;
+  font-size: var(--font-size-xl);
+  line-height: var(--line-height-lg);
+  letter-spacing: var(--letter-spacing-tight);
+  text-transform: uppercase;
+  color: var(--text-default);
+}
+
+.colBody {
+  margin: 0;
+  font-family: var(--font-family-body, var(--font-inter));
+  font-size: var(--font-size-md);
+  line-height: var(--line-height-md);
+  color: var(--text-muted);
+}
+
+/* ---- Responsive ------------------------------------------------------- */
+
+@media (max-width: 768px) {
+  .grid {
+    grid-template-columns: 1fr;
+    gap: var(--space-section-xs);
+  }
+  .heading {
+    font-size: var(--font-size-3xl);
+    line-height: var(--line-height-3xl);
+  }
+}

@@ -1,0 +1,17 @@
+.DS_Store
+.next/
+node_modules/
+out/
+dist/
+.vercel/
+*.log
+
+# IDE & agent configurations
+.agents/
+.claude/
+.codex/
+.cursor/
+.gemini/
+.kiro/
+.qoder/
+*.tsbuildinfo

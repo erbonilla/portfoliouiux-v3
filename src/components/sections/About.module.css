@@ -1,0 +1,210 @@
+/* src/styles/About.module.css
+   Semantic tokens only (design system §39). Orange appears as signal: resume
+   button border, the portrait's igniting frame, focus ring. Canvas stays #050505. */
+
+.section {
+  padding-block: var(--space-section-xl);
+  padding-inline: var(--space-inset-xl);
+  background: var(--surface-bg-canvas);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 5fr 7fr;
+  align-items: center;
+  gap: var(--space-section-md);
+  max-inline-size: 1200px;
+  margin-inline: auto;
+}
+
+/* ---- Portrait: glass card with two stacked, pixel-aligned frames -------- */
+
+.portraitCol {
+  min-inline-size: 0;
+}
+
+.portraitCard {
+  position: relative;
+  aspect-ratio: 1672 / 941;
+  overflow: hidden;
+  border: var(--stroke-width-default) solid var(--border-default);
+  border-radius: var(--radius-surface-md);
+  background: var(--surface-bg-default);
+  box-shadow: var(--elevation-shadow-lg);
+  backdrop-filter: blur(var(--blur-glass));
+  cursor: pointer;
+}
+
+.portrait,
+.portraitOrange {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* orange frame sits on top, hidden until hover/focus crossfades it in */
+.portraitOrange {
+  opacity: 0;
+  visibility: hidden; /* autoAlpha toggles both */
+}
+
+.portraitCard:focus-visible {
+  outline: var(--stroke-width-focus) solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* ---- Copy column -------------------------------------------------------- */
+
+.copyCol {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-stack-lg);
+  min-inline-size: 0;
+}
+
+.title {
+  font-family: var(--font-family-heading, var(--font-syne));
+  font-weight: 700;
+  font-size: var(--font-size-4xl);
+  line-height: var(--line-height-4xl);
+  letter-spacing: var(--letter-spacing-tighter);
+  text-transform: uppercase;
+  color: var(--text-default);
+  margin: 0;
+}
+
+.lead {
+  font-family: var(--font-family-body, var(--font-inter));
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-lg);
+  color: var(--text-muted);
+  margin: 0;
+  max-inline-size: 56ch;
+}
+
+/* ---- Capability tags ---------------------------------------------------- */
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-inline-sm);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tag {
+  padding: var(--space-inset-2xs) var(--space-inset-sm);
+  font-family: var(--font-family-body, var(--font-inter));
+  font-size: var(--font-size-2xs);
+  font-weight: 500;
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
+  color: var(--text-muted);
+  background: var(--surface-bg-subtle);
+  border: var(--stroke-width-default) solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+}
+
+/* ---- Resume actions ----------------------------------------------------- */
+
+.resume {
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-lg);
+}
+
+.btnSecondary {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  color: var(--text-brand);
+  background: transparent;
+  border: var(--stroke-width-default) solid var(--border-brand);
+  border-radius: var(--radius-pill);
+  padding: var(--space-inset-md) var(--space-inset-xl);
+  font-family: var(--font-family-body, var(--font-inter));
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  letter-spacing: var(--letter-spacing-wider);
+  text-transform: uppercase;
+  transition: color var(--duration-hover) var(--easing-expressive),
+    border-color var(--duration-hover) var(--easing-expressive);
+}
+.btnSecondary:hover {
+  color: var(--text-default);
+  border-color: var(--border-strong);
+}
+.btnLabel {
+  position: relative;
+}
+
+.btnLink {
+  text-decoration: none;
+  color: var(--text-muted);
+  font-family: var(--font-family-body, var(--font-inter));
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  letter-spacing: var(--letter-spacing-wider);
+  text-transform: uppercase;
+  transition: color var(--duration-hover) var(--easing-expressive);
+}
+.btnLink:hover {
+  color: var(--text-default);
+}
+
+.btnSecondary:focus-visible,
+.btnLink:focus-visible {
+  outline: var(--stroke-width-focus) solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* ---- Experience strip --------------------------------------------------- */
+
+.strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-inline-md);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-block-start: var(--stroke-width-default) solid var(--border-subtle);
+  padding-block-start: var(--space-stack-md);
+}
+
+.stripItem {
+  font-family: var(--font-family-body, var(--font-inter));
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
+  color: var(--text-subtle);
+}
+
+/* ---- Responsive --------------------------------------------------------- */
+
+@media (max-width: 768px) {
+  .grid {
+    grid-template-columns: 1fr;
+    gap: var(--space-section-sm);
+  }
+  .title {
+    font-size: var(--font-size-3xl);
+    line-height: var(--line-height-3xl);
+  }
+}
+
+/* ---- Reduced motion ----------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .portraitCard {
+    cursor: default;
+  }
+  /* the orange frame is revealed by JS at 50% scroll; ensure no transition */
+  .portraitOrange {
+    transition: none;
+  }
+}

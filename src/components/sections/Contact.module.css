@@ -1,0 +1,129 @@
+/* src/styles/Contact.module.css
+   The close. Big near-white statement; the orange dot on the primary action is
+   the single sanctioned expressive-orange moment. Semantic tokens only. */
+
+.section {
+  min-block-size: 90svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-section-sm);
+  padding-block: var(--space-section-xl);
+  padding-inline: var(--space-inset-xl);
+  background: var(--surface-bg-canvas);
+}
+
+/* ---- Statement -------------------------------------------------------- */
+
+.statement {
+  margin: 0;
+  max-inline-size: 16ch;
+}
+
+.wordBlock {
+  display: inline-block;
+  font-family: var(--font-family-heading, var(--font-syne));
+  font-weight: 700;
+  font-size: clamp(2rem, 7vw, 4.5rem);
+  line-height: 1.02;
+  letter-spacing: var(--letter-spacing-tighter);
+  text-transform: uppercase;
+  color: var(--text-default);
+  text-wrap: balance;
+}
+
+.line {
+  overflow: hidden;
+  display: block;
+}
+
+/* ---- Actions ---------------------------------------------------------- */
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-section-xs);
+}
+
+.primary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-inline-sm);
+  text-decoration: none;
+  color: var(--text-default);
+  border: var(--stroke-width-default) solid var(--border-brand);
+  border-radius: var(--radius-pill);
+  padding: var(--space-inset-md) var(--space-inset-xl);
+  font-family: var(--font-family-body, var(--font-inter));
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  letter-spacing: var(--letter-spacing-wider);
+  text-transform: uppercase;
+  transition: border-color var(--duration-hover) var(--easing-expressive);
+}
+.primary:hover {
+  border-color: var(--border-strong);
+}
+
+/* the one orange element in the close */
+.dot {
+  inline-size: var(--size-2);
+  block-size: var(--size-2);
+  border-radius: var(--radius-pill);
+  background: var(--surface-control-brand); /* #FF4F18 */
+  flex: none;
+}
+
+.primaryLabel {
+  position: relative;
+}
+
+.secondary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-inline-lg);
+}
+
+.link {
+  text-decoration: none;
+  color: var(--text-muted);
+  font-family: var(--font-family-body, var(--font-inter));
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  letter-spacing: var(--letter-spacing-wider);
+  text-transform: uppercase;
+  transition: color var(--duration-hover) var(--easing-expressive);
+}
+.link:hover {
+  color: var(--text-default);
+}
+
+.primary:focus-visible,
+.link:focus-visible {
+  outline: var(--stroke-width-focus) solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* ---- Availability ----------------------------------------------------- */
+
+.availability {
+  margin: 0;
+  font-family: var(--font-family-body, var(--font-inter));
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
+  color: var(--text-subtle);
+}
+
+/* ---- Responsive ------------------------------------------------------- */
+
+@media (max-width: 768px) {
+  .actions {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-stack-lg);
+  }
+}

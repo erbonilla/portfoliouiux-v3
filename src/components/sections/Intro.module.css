@@ -1,0 +1,41 @@
+/* src/styles/Intro.module.css
+   The text-fill recipe (§3.2): the line is painted by a left-anchored gradient
+   sized to --fill (0% → 100%), clipped to the glyphs. Unfilled text sits at low
+   opacity so the reveal reads as ink flowing in. Stays near-white; no orange. */
+
+.section {
+  min-block-size: 70svh;
+  display: grid;
+  place-items: center;
+  padding-block: var(--space-section-lg);
+  padding-inline: var(--space-inset-xl);
+  background: var(--surface-bg-canvas);
+}
+
+.line {
+  --fill: 0%;
+  margin: 0;
+  max-inline-size: 22ch;
+  text-align: center;
+
+  font-family: var(--font-family-heading, var(--font-syne));
+  font-weight: 700;
+  font-size: clamp(1.75rem, 5vw, 3rem);
+  line-height: 1.1;
+  letter-spacing: var(--letter-spacing-tight);
+  text-transform: uppercase;
+  text-wrap: balance;
+
+  /* fill: left-anchored solid gradient, sized to --fill, clipped to text */
+  background: linear-gradient(var(--text-default) 0 0) left / var(--fill) 100%
+    no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: color-mix(in srgb, var(--text-default) 22%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .line {
+    --fill: 100%;
+  }
+}

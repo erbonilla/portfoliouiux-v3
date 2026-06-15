@@ -1,0 +1,46 @@
+/* src/styles/Loader.module.css
+   Full-bleed curtain over the canvas. Sits above everything (z-index/modal-ish)
+   while it plays, then display:none. Semantic tokens only; the progress rule is
+   the one sanctioned orange moment here. */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 500; /* above all content while present */
+  display: grid;
+  place-items: center;
+  background: var(--surface-bg-canvas); /* #050505 */
+  transform-origin: top;
+}
+
+.core {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-stack-lg);
+}
+
+.mark {
+  display: block;
+  color: var(--icon-default, var(--text-default)); /* neutral/50 */
+  line-height: 0;
+}
+
+/* thin progress rule, fills left→right; orange = signal */
+.rule {
+  display: block;
+  inline-size: clamp(80px, 18vw, 160px);
+  block-size: var(--stroke-width-focus); /* 2px */
+  background: var(--surface-control-brand); /* #FF4F18 */
+  transform: scaleX(0);
+  transform-origin: left;
+  border-radius: var(--radius-pill);
+}
+
+/* ---- Reduced motion: never shown ------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay {
+    display: none;
+  }
+}

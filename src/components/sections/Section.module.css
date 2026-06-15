@@ -1,0 +1,43 @@
+.section {
+  padding: var(--space-section-lg) var(--space-inset-xl);
+}
+
+.inner {
+  width: min(100%, 1120px); /* QA exception: content measure cap */
+  margin: var(--size-0) auto;
+}
+
+.inner [data-parallax] {
+  will-change: transform;
+}
+
+.panel {
+  display: grid;
+  gap: var(--space-stack-xl);
+}
+
+.kicker {
+  margin: var(--size-0) var(--size-0) var(--space-stack-md);
+  color: var(--text-on-brand);
+  font-size: var(--size-3);
+  font-weight: 500;
+}
+
+.copy {
+  max-width: 64ch; /* QA exception: readable prose measure */
+  margin: var(--space-stack-lg) var(--size-0) var(--size-0);
+  color: var(--text-muted);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.darkCopy {
+  color: var(--text-on-brand);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-inset-sm);
+  margin-top: var(--space-stack-xl);
+}

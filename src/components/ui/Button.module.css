@@ -1,0 +1,22 @@
+.button {
+  display: inline-flex;
+  min-height: var(--size-12);
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-inset-sm);
+  border: var(--stroke-width-default) solid var(--border-default);
+  border-radius: var(--radius-pill);
+  background: var(--surface-control-brand);
+  color: var(--text-on-brand);
+  padding: var(--space-inset-md) var(--space-inset-xl);
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    opacity var(--duration-fast) var(--easing-expressive),
+    transform var(--duration-fast) var(--easing-expressive);
+}
+
+.button:hover {
+  opacity: 0.86;
+  transform: translateY(calc(var(--size-0-5) * -1));
+}

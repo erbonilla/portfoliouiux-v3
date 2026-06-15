@@ -1,0 +1,297 @@
+/* src/styles/Projects.module.css
+   Consumes SEMANTIC tokens only (design system §39). The single raw value is
+   --project-accent, set per-row from content.ts and used ONLY inside the glass
+   card — never on the canvas. Orange stays signal (CTA/focus) per override.1. */
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-section-lg);
+  padding-block: var(--space-section-xl);
+  padding-inline: var(--space-inset-xl);
+  background: var(--surface-bg-canvas); /* #050505 charcoal, override.1 */
+}
+
+/* ---- Section header ----------------------------------------------------- */
+
+.sectionHead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-stack-xs);
+  max-inline-size: 60ch;
+}
+
+.sectionEyebrow {
+  font-family: var(--font-family-body, var(--font-inter));
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.sectionTitle {
+  font-family: var(--font-family-heading, var(--font-syne));
+  font-weight: 700;
+  font-size: var(--font-size-4xl);
+  line-height: var(--line-height-4xl);
+  letter-spacing: var(--letter-spacing-tighter);
+  text-transform: uppercase;
+  color: var(--text-default); /* #FAFAFA near-white, override.1 */
+  margin: 0;
+}
+
+/* ---- Row layout --------------------------------------------------------- */
+
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: var(--space-section-sm);
+  /* prevent the ±8vw scrub drift from spawning a horizontal scrollbar */
+  overflow: clip;
+}
+
+.row[data-side="right"] .mediaCol {
+  order: 2;
+}
+.row[data-side="right"] .copyCol {
+  order: 1;
+}
+
+/* ---- Media card: the glass surface ------------------------------------- */
+
+.mediaCol {
+  min-inline-size: 0;
+}
+
+.mediaCard {
+  position: relative;
+  overflow: hidden;
+  border: var(--stroke-width-default) solid var(--border-default);
+  border-radius: var(--radius-surface-md);
+  background: var(--surface-bg-default);
+  box-shadow: var(--elevation-shadow-lg);
+  backdrop-filter: blur(var(--blur-glass));
+  /* project hue lives ONLY here, as a faint inner wash framed by glass */
+  background-image: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--project-accent) 14%, transparent),
+    transparent 60%
+  );
+
+  /* CSS 3D tilt — driven by --rx/--ry from the pointer handler */
+  transform: perspective(900px) rotateX(var(--ry, 0deg)) rotateY(var(--rx, 0deg));
+  transform-style: preserve-3d;
+  transition: transform var(--duration-transition) var(--easing-expressive);
+  will-change: transform;
+}
+
+.media {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  object-fit: cover;
+}
+
+.wipBadge {
+  position: absolute;
+  inset-block-start: var(--space-inset-md);
+  inset-inline-start: var(--space-inset-md);
+  padding: var(--space-inset-2xs) var(--space-inset-sm);
+  font-family: var(--font-family-body, var(--font-inter));
+  font-size: var(--font-size-2xs);
+  font-weight: 500;
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
+  color: var(--text-default);
+  background: color-mix(in srgb, var(--surface-bg-overlay) 70%, transparent);
+  border: var(--stroke-width-default) solid var(--border-default);
+  border-radius: var(--radius-pill);
+}
+
+/* ---- Copy column -------------------------------------------------------- */
+
+.copyCol {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-stack-md);
+  min-inline-size: 0;
+}
+
+.eyebrow {
+  font-family: var(--font-family-body, var(--font-inter));
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
+  color: var(--text-brand); /* orange — sanctioned signal on metadata */
+  margin: 0;
+}
+
+.headline {
+  font-family: var(--font-family-heading, var(--font-syne));
+  font-weight: 700;
+  font-size: var(--font-size-3xl);
+  line-height: var(--line-height-3xl);
+  letter-spacing: var(--letter-spacing-tight);
+  text-transform: uppercase;
+  color: var(--text-default);
+  margin: 0;
+}
+
+.oneLiner {
+  font-family: var(--font-family-body, var(--font-inter));
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-lg);
+  color: var(--text-muted);
+  margin: 0;
+  max-inline-size: 52ch;
+}
+
+/* ---- Chips -------------------------------------------------------------- */
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-inline-sm);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.chip {
+  padding: var(--space-inset-2xs) var(--space-inset-sm);
+  font-family: var(--font-family-body, var(--font-inter));
+  font-size: var(--font-size-2xs);
+  font-weight: 500;
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
+  color: var(--text-muted);
+  background: var(--surface-bg-subtle);
+  border: var(--stroke-width-default) solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+}
+
+/* ---- Actions ------------------------------------------------------------ */
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-inline-lg);
+  margin-block-start: var(--space-stack-sm);
+}
+
+.btnSecondary {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  color: var(--text-brand);
+  background: transparent;
+  border: var(--stroke-width-default) solid var(--border-brand);
+  border-radius: var(--radius-pill);
+  padding: var(--space-inset-md) var(--space-inset-xl);
+  font-family: var(--font-family-body, var(--font-inter));
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  letter-spacing: var(--letter-spacing-wider);
+  text-transform: uppercase;
+  transition: color var(--duration-hover) var(--easing-expressive),
+    border-color var(--duration-hover) var(--easing-expressive);
+}
+.btnSecondary:hover {
+  color: var(--text-default);
+  border-color: var(--border-strong);
+}
+
+.btnLabel {
+  position: relative;
+  z-index: 1;
+}
+
+/* wipe overlay revealed before navigation */
+.btnWipe {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: var(--surface-control-brand); /* orange wipe = action signal */
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.btnLink {
+  text-decoration: none;
+  color: var(--text-muted);
+  font-family: var(--font-family-body, var(--font-inter));
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  letter-spacing: var(--letter-spacing-wider);
+  text-transform: uppercase;
+  transition: color var(--duration-hover) var(--easing-expressive);
+}
+.btnLink:hover {
+  color: var(--text-default);
+}
+
+/* ---- Boundary rule ------------------------------------------------------ */
+
+.rowRule {
+  position: absolute;
+  inset-block-end: calc(var(--space-section-sm) * -0.5);
+  inset-inline: 0;
+  block-size: var(--stroke-width-default);
+  background: var(--border-subtle);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+/* ---- Focus -------------------------------------------------------------- */
+
+.btnSecondary:focus-visible,
+.btnLink:focus-visible {
+  outline: var(--stroke-width-focus) solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* ---- Responsive: collapse to single column ------------------------------ */
+
+@media (max-width: 768px) {
+  .row {
+    grid-template-columns: 1fr;
+    gap: var(--space-section-xs);
+  }
+  .row[data-side="right"] .mediaCol,
+  .row[data-side="right"] .copyCol {
+    order: initial;
+  }
+  .headline {
+    font-size: var(--font-size-2xl);
+    line-height: var(--line-height-2xl);
+  }
+}
+
+/* ---- Reduced motion: everything at rest, instantly --------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .mediaCard {
+    transform: none;
+    transition: none;
+  }
+  .rowRule,
+  .btnWipe {
+    transform: scaleX(1);
+  }
+  /* WIP teaser video shows poster only, no playback motion (guide §7) */
+  .media[poster] {
+    /* video element keeps poster; autoplay is harmless but we hide motion */
+  }
+  video.media {
+    display: none;
+  }
+  /* fall back to the poster as a static image layer if needed */
+}

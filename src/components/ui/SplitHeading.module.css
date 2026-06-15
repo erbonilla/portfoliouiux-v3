@@ -1,0 +1,14 @@
+.heading {
+  max-width: 14ch;
+  margin: var(--size-0);
+  color: var(--text-default);
+  font-family: var(--font-family-heading), system-ui, sans-serif;
+  font-size: clamp(var(--size-12), 8vw, var(--size-32));
+  line-height: 0.92;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.line {
+  overflow: hidden;
+}

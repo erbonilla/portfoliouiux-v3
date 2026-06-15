@@ -1,0 +1,7 @@
+.card {
+  border: var(--stroke-width-default) solid var(--border-default);
+  border-radius: var(--radius-surface-md);
+  background: var(--surface-bg-default);
+  color: var(--text-default);
+  padding: var(--space-inset-xl);
+}
