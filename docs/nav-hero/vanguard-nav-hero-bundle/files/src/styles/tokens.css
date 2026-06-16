@@ -1,0 +1,202 @@
+/* src/styles/tokens.css
+   Vanguard design system §31 handoff block, with the vanguard-neutral-canvas-
+   override.1 applied to the dark mode (charcoal canvas, near-white text, orange
+   reserved as signal). Primitives carry raw values; semantics alias primitives.
+   Components consume SEMANTIC tokens only. */
+
+:root {
+  /* ---- primitives: color ---- */
+  --color-transparent: transparent;
+  --color-black: #000000;
+  --color-white: #ffffff;
+
+  --color-neutral-50: #fafafa;
+  --color-neutral-100: #f5f5f5;
+  --color-neutral-200: #e5e5e5;
+  --color-neutral-300: #d4d4d4;
+  --color-neutral-400: #a3a3a3;
+  --color-neutral-500: #737373;
+  --color-neutral-600: #525252;
+  --color-neutral-700: #404040;
+  --color-neutral-800: #262626;
+  --color-neutral-900: #171717;
+  --color-neutral-950: #050505;
+
+  --color-brand-50: #fff4f0;
+  --color-brand-400: #ff7248;
+  --color-brand-500: #ff4f18;
+  --color-brand-600: #e63d0d;
+  --color-brand-700: #b8320d;
+  --color-brand-900: #5f1e0d;
+
+  --color-accent-500: #a08c6c;
+
+  /* ---- primitives: dimension (4px rhythm + 2px micro gap) ---- */
+  --size-0: 0px;
+  --size-0-5: 2px;
+  --size-1: 4px;
+  --size-2: 8px;
+  --size-3: 12px;
+  --size-4: 16px;
+  --size-6: 24px;
+  --size-8: 32px;
+  --size-10: 40px;
+  --size-12: 48px;
+  --size-14: 56px;
+  --size-16: 64px;
+  --size-20: 80px;
+  --size-24: 96px;
+  --size-32: 128px;
+
+  /* ---- primitives: radius ---- */
+  --radius-none: 0px;
+  --radius-tight: 2px;
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
+  --radius-pill: 9999px;
+  --radius-rounded-md: 4px;
+  --radius-rounded-lg: 8px;
+  --radius-none-md: 0px;
+
+  /* ---- primitives: typography ---- */
+  --font-family-heading: var(--font-syne);
+  --font-family-body: var(--font-inter);
+  /* code/mono family (system §11.1) — completes the family; powers nav + button micro-labels */
+  --font-family-code: var(--font-jetbrains-mono), ui-monospace, "SFMono-Regular",
+    monospace;
+
+  --font-size-2xs: 11px;
+  --font-size-xs: 12px;
+  --font-size-sm: 14px;
+  --font-size-md: 16px;
+  --font-size-lg: 18px;
+  --font-size-xl: 20px;
+  --font-size-2xl: 24px;
+  --font-size-3xl: 30px;
+  --font-size-4xl: 36px;
+  --font-size-5xl: 48px;
+
+  --line-height-sm: 20px;
+  --line-height-md: 24px;
+  --line-height-lg: 28px;
+  --line-height-2xl: 32px;
+  --line-height-3xl: 38px;
+  --line-height-4xl: 44px;
+  --line-height-5xl: 48px;
+
+  --letter-spacing-tighter: -0.02em;
+  --letter-spacing-tight: -0.01em;
+  --letter-spacing-normal: 0;
+  --letter-spacing-wide: 0.1em;
+  --letter-spacing-wider: 1.2px;
+
+  /* ---- primitives: number / stroke ---- */
+  --stroke-width-default: 1px;
+  --stroke-width-focus: 2px;
+  --blur-glass: 4px;
+
+  /* ---- primitives: motion ---- */
+  --duration-fast: 100ms;
+  --duration-hover: 100ms;
+  --duration-transition: 300ms;
+  --duration-normal: 300ms;
+  --duration-expressive: 600ms;
+  --duration-slow: 800ms;
+  --duration-slower: 1000ms;
+  --easing-expressive: cubic-bezier(0.16, 1, 0.3, 1);
+  --easing-emphasized: cubic-bezier(0.2, 0, 0, 1);
+  --ease-power4-in-out: cubic-bezier(0.76, 0, 0.24, 1); /* Good-Fella's ease-power4-in-out */
+
+  /* ---- primitives: shadow (string form for CSS; effect vars in Figma) ---- */
+  --shadow-sm: rgba(0, 0, 0, 0.25) 0px 25px 50px -12px;
+  --shadow-lg: rgba(255, 255, 255, 0.05) 0px 0px 0px 1px inset,
+    rgba(255, 255, 255, 0.1) 0px 2px 10px 0px inset,
+    rgba(0, 0, 0, 0.8) 0px 20px 40px 0px;
+
+  /* ---- light semantic aliases ---- */
+  --surface-bg-canvas: var(--color-neutral-50);
+  --surface-bg-default: var(--color-white);
+  --surface-bg-subtle: var(--color-neutral-50);
+  --surface-bg-muted: var(--color-neutral-100);
+  --surface-bg-overlay: var(--color-neutral-950);
+  --surface-control-brand: var(--color-brand-500);
+  --text-default: var(--color-neutral-950);
+  --text-muted: var(--color-neutral-600);
+  --text-subtle: var(--color-neutral-500);
+  --text-brand: var(--color-brand-700);
+  --text-on-brand: var(--color-black);
+  --border-default: var(--color-neutral-200);
+  --border-subtle: var(--color-neutral-100);
+  --border-strong: var(--color-neutral-950);
+  --border-brand: var(--color-brand-500);
+  --border-focus: var(--color-brand-500);
+
+  /* ---- semantic: dimension ---- */
+  --space-inset-2xs: var(--size-0-5);
+  --space-inset-sm: var(--size-2);
+  --space-inset-md: var(--size-3);
+  --space-inset-lg: var(--size-4);
+  --space-inset-xl: var(--size-6);
+  --space-stack-xs: var(--size-1);
+  --space-stack-sm: var(--size-2);
+  --space-stack-md: var(--size-3);
+  --space-stack-lg: var(--size-4);
+  --space-inline-sm: var(--size-2);
+  --space-inline-md: var(--size-3);
+  --space-inline-lg: var(--size-4);
+  --space-section-xs: var(--size-6);
+  --space-section-sm: var(--size-8);
+  --space-section-md: var(--size-14);
+  --space-section-lg: var(--size-20);
+  --space-section-xl: var(--size-24);
+
+  /* ---- semantic: radius (default mode) ---- */
+  --radius-surface-md: var(--radius-md);
+  --radius-control-md: var(--radius-md);
+
+  /* ---- semantic: elevation ---- */
+  --elevation-shadow-lg: var(--shadow-lg);
+  --elevation-shadow-sm: var(--shadow-sm);
+
+  /* ---- semantic: chrome (stacking + nav height) ---- */
+  --z-header: 200; /* system §12.3 sticky */
+  --z-menu: 600; /* system §12.3 popover/modal — above header + content */
+  --nav-height: var(--size-14); /* 56px */
+  --border-focus-on-brand: var(--color-black); /* visible focus ON orange (6.38:1) */
+}
+
+/* ---- dark mode + neutral-canvas override.1 ---- */
+[data-theme="dark"] {
+  /* CHANGED by override.1 — charcoal canvas (was brand/500) */
+  --surface-bg-canvas: var(--color-neutral-950); /* #050505 */
+  /* CHANGED by override.1 — near-white default text (was brand/500) */
+  --text-default: var(--color-neutral-50); /* #FAFAFA */
+
+  --surface-bg-default: var(--color-neutral-950);
+  --surface-bg-subtle: var(--color-neutral-900);
+  --surface-bg-muted: var(--color-neutral-800);
+  --surface-bg-overlay: var(--color-neutral-950);
+
+  --text-muted: var(--color-neutral-400);
+  --text-subtle: var(--color-neutral-500);
+  --text-brand: var(--color-brand-500); /* orange = emphasis/signal only */
+  --text-on-brand: var(--color-black);
+
+  --border-default: var(--color-neutral-800);
+  --border-subtle: var(--color-neutral-900);
+  --border-strong: var(--color-white);
+  --border-brand: var(--color-brand-500);
+  --border-focus: var(--color-brand-500);
+
+  --surface-control-brand: var(--color-brand-500);
+
+  --icon-default: var(--color-neutral-50);
+  --icon-brand: var(--color-brand-500);
+}
+
+/* opt-in orange wash for specific hero sections (override §6) */
+[data-theme="dark"][data-canvas="brand"] {
+  --surface-bg-canvas: var(--color-brand-500);
+  --text-default: var(--color-brand-500);
+}

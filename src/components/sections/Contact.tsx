@@ -71,6 +71,7 @@ export function Contact() {
   return (
     <section
       ref={sectionRef}
+      id="contact"
       className={styles.section}
       aria-labelledby="contact-title"
     >

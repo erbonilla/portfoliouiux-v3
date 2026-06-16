@@ -36,6 +36,11 @@ export function Loader() {
         document.body.style.overflow = "";
         initMotion();
         preloadPortraits();
+        // let the Hero start its entrance exactly when the curtain lifts
+        (
+          window as Window & { __vanguardLoaded?: boolean }
+        ).__vanguardLoaded = true;
+        window.dispatchEvent(new Event("vanguard:loaded"));
       };
 
       if (prefersReducedMotion()) {

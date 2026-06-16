@@ -330,6 +330,7 @@ export function Projects() {
   return (
     <section
       ref={sectionRef}
+      id="projects"
       className={styles.section}
       aria-label="Selected work"
     >

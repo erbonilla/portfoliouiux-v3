@@ -41,6 +41,11 @@ main {
   z-index: 1;
 }
 
+/* anchored in-page scrolls clear the fixed header (SiteHeader, --nav-height) */
+main > section {
+  scroll-margin-block-start: var(--nav-height);
+}
+
 /* section-crossfade seam overlay (motion plan §3.1) — driven by lib/motion.ts.
    Dissolves chapter seams; sits above content but ignores pointer events. */
 #seam-overlay {

@@ -62,6 +62,9 @@
   /* ---- primitives: typography ---- */
   --font-family-heading: var(--font-syne);
   --font-family-body: var(--font-inter);
+  /* code/mono family (system §11.1) — completes the family; powers nav + button micro-labels */
+  --font-family-code: var(--font-jetbrains-mono), ui-monospace, "SFMono-Regular",
+    monospace;
 
   --font-size-2xs: 11px;
   --font-size-xs: 12px;
@@ -103,6 +106,7 @@
   --duration-slower: 1000ms;
   --easing-expressive: cubic-bezier(0.16, 1, 0.3, 1);
   --easing-emphasized: cubic-bezier(0.2, 0, 0, 1);
+  --ease-power4-in-out: cubic-bezier(0.76, 0, 0.24, 1); /* Good-Fella's ease-power4-in-out */
 
   /* ---- primitives: shadow (string form for CSS; effect vars in Figma) ---- */
   --shadow-sm: rgba(0, 0, 0, 0.25) 0px 25px 50px -12px;
@@ -154,6 +158,12 @@
   /* ---- semantic: elevation ---- */
   --elevation-shadow-lg: var(--shadow-lg);
   --elevation-shadow-sm: var(--shadow-sm);
+
+  /* ---- semantic: chrome (stacking + nav height) ---- */
+  --z-header: 200; /* system §12.3 sticky */
+  --z-menu: 600; /* system §12.3 popover/modal — above header + content */
+  --nav-height: var(--size-14); /* 56px */
+  --border-focus-on-brand: var(--color-black); /* visible focus ON orange (6.38:1) */
 }
 
 /* ---- dark mode + neutral-canvas override.1 ---- */

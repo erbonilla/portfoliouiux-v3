@@ -15,6 +15,7 @@ export const EASE = {
   expressive: "expo.out",
   emphasized: "power4.out",
   standard: "power2.out",
+  power4InOut: "power4.inOut", // matches --ease-power4-in-out
   linear: "none",
 } as const;
 

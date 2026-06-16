@@ -1,0 +1,52 @@
+/* src/components/ui/UnderlineLink.module.css */
+.link {
+  position: relative;
+  display: inline-block;
+  color: var(--text-default);
+  text-decoration: none;
+  font-weight: 500;
+}
+.link:focus-visible {
+  outline: var(--stroke-width-focus) solid var(--border-focus);
+  outline-offset: 4px;
+}
+.rule {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: -4px;
+  block-size: 1px;
+  pointer-events: none;
+}
+.out,
+.in {
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  transition: transform var(--duration-slow) cubic-bezier(0.625, 0.05, 0, 1);
+}
+.out {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+.in {
+  transform: scaleX(0);
+  transform-origin: right;
+}
+.link:hover .out,
+.link:focus-visible .out {
+  transform: scaleX(0);
+  transform-origin: right;
+}
+.link:hover .in,
+.link:focus-visible .in {
+  transform: scaleX(1);
+  transform-origin: left;
+  transition-delay: 0.18s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .out,
+  .in {
+    transition: none;
+  }
+}

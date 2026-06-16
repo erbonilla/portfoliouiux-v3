@@ -1,0 +1,87 @@
+/* src/components/ui/ActionButton.module.css */
+.button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  block-size: var(--size-10); /* 40px */
+  border: none;
+  background: var(--surface-control-brand); /* #FF4F18 */
+  color: var(--text-on-brand); /* #000 */
+  border-radius: var(--radius-control-md); /* sharp 2px */
+  overflow: hidden;
+  cursor: pointer;
+  text-decoration: none;
+  font-family: var(--font-family-code);
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
+  transition: opacity var(--duration-fast) var(--easing-expressive);
+}
+.button:focus-visible {
+  outline: var(--stroke-width-focus) solid var(--border-focus-on-brand);
+  outline-offset: 2px;
+}
+
+.inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-inset-2xs); /* 2px micro-gap */
+}
+
+.iconLead,
+.iconTrail {
+  display: grid;
+  place-items: center;
+  inline-size: var(--size-10);
+  block-size: var(--size-10);
+  background: var(--surface-control-brand);
+  transition: transform var(--duration-slow) var(--ease-power4-in-out);
+}
+.iconLead {
+  transform-origin: left center;
+  transform: rotate(-45deg) scale(0); /* hidden at rest */
+}
+.iconTrail {
+  position: absolute;
+  inset-inline-end: 0;
+  z-index: 1;
+  transform-origin: right center;
+  transform: rotate(0deg) scale(1); /* visible at rest, on the right */
+}
+
+.label {
+  display: grid;
+  place-items: center;
+  block-size: var(--size-10);
+  padding-inline: var(--space-inset-md);
+  background: var(--surface-control-brand);
+  white-space: nowrap;
+  /* shifted left so the resting trail-plus reads as the only glyph */
+  transform: translateX(
+    calc(-1 * (var(--size-10) + var(--space-inset-2xs)))
+  );
+  transition: transform var(--duration-slow) var(--ease-power4-in-out);
+}
+
+.button:hover .iconLead,
+.button:focus-visible .iconLead {
+  transform: rotate(0deg) scale(1);
+}
+.button:hover .iconTrail,
+.button:focus-visible .iconTrail {
+  transform: rotate(-45deg) scale(0);
+}
+.button:hover .label,
+.button:focus-visible .label {
+  transform: translateX(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iconLead,
+  .iconTrail,
+  .label {
+    transition: none;
+  }
+}

@@ -6,8 +6,8 @@
 // the section-crossfade driver dissolves between chapters (§3.1).
 
 import { Loader } from "@/components/sections/Loader";
-import { Intro } from "@/components/sections/Intro";
 import { Hero } from "@/components/sections/Hero";
+import { Intro } from "@/components/sections/Intro";
 import { About } from "@/components/sections/About";
 import { Mvp } from "@/components/sections/Mvp";
 import { Projects } from "@/components/sections/Projects";
@@ -19,8 +19,8 @@ export default function Page() {
       <Loader />
       <div id="seam-overlay" aria-hidden="true" />
       <main id="main">
-        <Intro />
         <Hero />
+        <Intro />
         <About />
         <Mvp />
         <Projects />

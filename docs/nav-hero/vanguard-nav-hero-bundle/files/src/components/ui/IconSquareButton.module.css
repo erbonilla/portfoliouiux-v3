@@ -1,0 +1,29 @@
+/* src/components/ui/IconSquareButton.module.css */
+.button {
+  display: grid;
+  place-items: center;
+  inline-size: var(--size-10);
+  block-size: var(--size-10);
+  border: none;
+  background: var(--surface-control-brand);
+  color: var(--text-on-brand);
+  border-radius: var(--radius-control-md);
+  cursor: pointer;
+  transition: transform var(--duration-transition) var(--ease-power4-in-out);
+}
+.button:hover {
+  transform: rotate(90deg);
+}
+.button:focus-visible {
+  outline: var(--stroke-width-focus) solid var(--border-focus-on-brand);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+  .button:hover {
+    transform: none;
+  }
+}

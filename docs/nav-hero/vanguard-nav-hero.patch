@@ -1,0 +1,1560 @@
+diff --git a/public/assets/hero-me-left.png b/public/assets/hero-me-left.png
+new file mode 100644
+index 0000000..ec9159f
+Binary files /dev/null and b/public/assets/hero-me-left.png differ
+diff --git a/src/app/globals.css b/src/app/globals.css
+index ad918bf..3bdfb42 100644
+--- a/src/app/globals.css
++++ b/src/app/globals.css
+@@ -41,6 +41,11 @@ main {
+   z-index: 1;
+ }
+ 
++/* anchored in-page scrolls clear the fixed header (SiteHeader, --nav-height) */
++main > section {
++  scroll-margin-block-start: var(--nav-height);
++}
++
+ /* section-crossfade seam overlay (motion plan §3.1) — driven by lib/motion.ts.
+    Dissolves chapter seams; sits above content but ignores pointer events. */
+ #seam-overlay {
+diff --git a/src/app/layout.tsx b/src/app/layout.tsx
+index 0939b8d..8096ee8 100644
+--- a/src/app/layout.tsx
++++ b/src/app/layout.tsx
+@@ -1,5 +1,6 @@
+ // src/app/layout.tsx
+-import { Syne, Inter } from "next/font/google";
++import { Syne, Inter, JetBrains_Mono } from "next/font/google";
++import { SiteHeader } from "@/components/layout/SiteHeader";
+ import "./globals.css";
+ 
+ const syne = Syne({
+@@ -14,6 +15,12 @@ const inter = Inter({
+   variable: "--font-inter",
+   display: "swap",
+ });
++const jetbrainsMono = JetBrains_Mono({
++  subsets: ["latin"],
++  weight: ["400", "500"],
++  variable: "--font-jetbrains-mono",
++  display: "swap",
++});
+ 
+ export const metadata = {
+   title:
+@@ -31,9 +38,12 @@ export default function RootLayout({
+     <html
+       lang="en"
+       data-theme="dark"
+-      className={`${syne.variable} ${inter.variable}`}
++      className={`${syne.variable} ${inter.variable} ${jetbrainsMono.variable}`}
+     >
+-      <body>{children}</body>
++      <body>
++        <SiteHeader />
++        {children}
++      </body>
+     </html>
+   );
+ }
+diff --git a/src/app/page.tsx b/src/app/page.tsx
+index 1fb0d04..fece60d 100644
+--- a/src/app/page.tsx
++++ b/src/app/page.tsx
+@@ -6,8 +6,8 @@
+ // the section-crossfade driver dissolves between chapters (§3.1).
+ 
+ import { Loader } from "@/components/sections/Loader";
+-import { Intro } from "@/components/sections/Intro";
+ import { Hero } from "@/components/sections/Hero";
++import { Intro } from "@/components/sections/Intro";
+ import { About } from "@/components/sections/About";
+ import { Mvp } from "@/components/sections/Mvp";
+ import { Projects } from "@/components/sections/Projects";
+@@ -19,8 +19,8 @@ export default function Page() {
+       <Loader />
+       <div id="seam-overlay" aria-hidden="true" />
+       <main id="main">
+-        <Intro />
+         <Hero />
++        <Intro />
+         <About />
+         <Mvp />
+         <Projects />
+diff --git a/src/components/layout/MenuOverlay.module.css b/src/components/layout/MenuOverlay.module.css
+new file mode 100644
+index 0000000..889cbbb
+--- /dev/null
++++ b/src/components/layout/MenuOverlay.module.css
+@@ -0,0 +1,128 @@
++/* src/components/layout/MenuOverlay.module.css */
++.overlay {
++  position: fixed;
++  inset: 0;
++  z-index: var(--z-menu);
++  background: var(--surface-bg-canvas);
++  opacity: 0;
++  visibility: hidden;
++  transform: translateY(-2%);
++  transition:
++    opacity var(--duration-transition) var(--easing-expressive),
++    transform var(--duration-transition) var(--easing-expressive),
++    visibility 0s linear var(--duration-transition);
++  display: flex;
++  flex-direction: column;
++}
++.open {
++  opacity: 1;
++  visibility: visible;
++  transform: translateY(0);
++  transition:
++    opacity var(--duration-transition) var(--easing-expressive),
++    transform var(--duration-transition) var(--easing-expressive);
++}
++
++.topbar {
++  display: flex;
++  align-items: center;
++  justify-content: space-between;
++  block-size: var(--nav-height);
++  padding-inline: var(--space-inset-xl);
++}
++.wordmark {
++  font-family: var(--font-family-heading);
++  font-weight: 700;
++  text-transform: uppercase;
++  font-size: var(--font-size-xl);
++  letter-spacing: var(--letter-spacing-tight);
++  color: var(--text-default);
++}
++.close {
++  display: inline-flex;
++  align-items: center;
++  gap: var(--space-inset-sm);
++  background: none;
++  border: none;
++  cursor: pointer;
++  color: var(--text-default);
++  font-family: var(--font-family-code);
++  font-size: var(--font-size-xs);
++  letter-spacing: var(--letter-spacing-wide);
++  text-transform: uppercase;
++}
++.close:focus-visible {
++  outline: var(--stroke-width-focus) solid var(--border-focus);
++  outline-offset: 2px;
++}
++
++.panel {
++  flex: 1;
++  display: grid;
++  grid-template-columns: 1.2fr 1fr;
++  gap: var(--space-section-md);
++  align-content: center;
++  padding: var(--space-section-md) var(--space-inset-xl);
++}
++
++.nav ul {
++  list-style: none;
++  margin: 0;
++  padding: 0;
++  display: grid;
++  gap: var(--space-stack-sm);
++}
++.navLink {
++  font-family: var(--font-family-heading);
++  font-weight: 700;
++  text-transform: uppercase;
++  font-size: clamp(2rem, 6vw, 4rem);
++  line-height: 1.05;
++  letter-spacing: var(--letter-spacing-tighter);
++  color: var(--text-default);
++  text-decoration: none;
++  transition: color var(--duration-hover) var(--easing-expressive);
++}
++.navLink:hover {
++  color: var(--text-brand); /* orange = signal, on hover only */
++}
++.navLink:focus-visible {
++  outline: var(--stroke-width-focus) solid var(--border-focus);
++  outline-offset: 4px;
++}
++
++.contact {
++  display: grid;
++  gap: var(--space-stack-sm);
++  align-content: start;
++}
++.contactLabel {
++  margin: 0 0 var(--space-stack-sm);
++  font-family: var(--font-family-code);
++  font-size: var(--font-size-xs);
++  letter-spacing: var(--letter-spacing-wide);
++  text-transform: uppercase;
++  color: var(--text-subtle);
++}
++.contact a {
++  color: var(--text-muted);
++  text-decoration: none;
++  width: fit-content;
++}
++.contact a:hover {
++  color: var(--text-default);
++}
++.avail {
++  margin-block-start: var(--space-stack-md);
++  color: var(--text-subtle);
++  font-size: var(--font-size-sm);
++}
++
++@media (max-width: 768px) {
++  .panel {
++    grid-template-columns: 1fr;
++    gap: var(--space-section-sm);
++    align-content: start;
++    padding-block-start: var(--space-section-sm);
++  }
++}
+diff --git a/src/components/layout/MenuOverlay.tsx b/src/components/layout/MenuOverlay.tsx
+new file mode 100644
+index 0000000..81e2222
+--- /dev/null
++++ b/src/components/layout/MenuOverlay.tsx
+@@ -0,0 +1,124 @@
++// src/components/layout/MenuOverlay.tsx
++"use client";
++
++import { useEffect, useRef } from "react";
++import { SITE } from "@/lib/site";
++import styles from "./MenuOverlay.module.css";
++
++type Props = { open: boolean; onClose: () => void };
++
++export function MenuOverlay({ open, onClose }: Props) {
++  const panelRef = useRef<HTMLDivElement>(null);
++  const firstRef = useRef<HTMLAnchorElement>(null);
++  const restoreRef = useRef<HTMLElement | null>(null);
++
++  useEffect(() => {
++    if (!open) return;
++
++    restoreRef.current = document.activeElement as HTMLElement;
++    document.body.style.overflow = "hidden";
++    firstRef.current?.focus();
++
++    const onKey = (e: KeyboardEvent) => {
++      if (e.key === "Escape") {
++        onClose();
++        return;
++      }
++      if (e.key !== "Tab" || !panelRef.current) return;
++      const f = panelRef.current.querySelectorAll<HTMLElement>(
++        'a[href],button:not([disabled]),[tabindex]:not([tabindex="-1"])',
++      );
++      if (f.length === 0) return;
++      const first = f[0];
++      const last = f[f.length - 1];
++      if (e.shiftKey && document.activeElement === first) {
++        e.preventDefault();
++        last.focus();
++      } else if (!e.shiftKey && document.activeElement === last) {
++        e.preventDefault();
++        first.focus();
++      }
++    };
++
++    document.addEventListener("keydown", onKey);
++    return () => {
++      document.removeEventListener("keydown", onKey);
++      document.body.style.overflow = "";
++      restoreRef.current?.focus();
++    };
++  }, [open, onClose]);
++
++  return (
++    <div
++      id="menu-overlay"
++      className={[styles.overlay, open ? styles.open : ""].join(" ")}
++      role="dialog"
++      aria-modal="true"
++      aria-label="Site menu"
++      aria-hidden={!open}
++    >
++      <div className={styles.topbar}>
++        <span className={styles.wordmark}>{SITE.wordmark}</span>
++        <button type="button" className={styles.close} onClick={onClose}>
++          <span>Close</span>
++          <svg
++            viewBox="0 0 12 12"
++            width="12"
++            height="12"
++            fill="none"
++            aria-hidden="true"
++          >
++            <path
++              d="M1 1l10 10M11 1L1 11"
++              stroke="currentColor"
++              strokeWidth="1.5"
++              strokeLinecap="square"
++            />
++          </svg>
++        </button>
++      </div>
++
++      <div ref={panelRef} className={styles.panel}>
++        <nav className={styles.nav} aria-label="Primary">
++          <ul>
++            {SITE.nav.map((l, i) => (
++              <li key={l.href}>
++                <a
++                  ref={i === 0 ? firstRef : undefined}
++                  href={l.href}
++                  className={styles.navLink}
++                  onClick={onClose}
++                >
++                  {l.label}
++                </a>
++              </li>
++            ))}
++          </ul>
++        </nav>
++
++        <div className={styles.contact}>
++          <p className={styles.contactLabel}>Contact</p>
++          <a href={`mailto:${SITE.social.email}`}>{SITE.social.email}</a>
++          <a
++            href={SITE.social.linkedin}
++            target="_blank"
++            rel="noopener noreferrer"
++          >
++            LinkedIn
++          </a>
++          <a href={SITE.social.resumeEn} download>
++            Résumé — EN
++          </a>
++          <a href={SITE.social.resumeEs} download>
++            CV — ES
++          </a>
++          <p className={styles.avail}>
++            Remote-ready · Costa Rica (GMT-6) · ES/EN
++          </p>
++        </div>
++      </div>
++    </div>
++  );
++}
++
++export default MenuOverlay;
+diff --git a/src/components/layout/SiteHeader.module.css b/src/components/layout/SiteHeader.module.css
+new file mode 100644
+index 0000000..4c5cb26
+--- /dev/null
++++ b/src/components/layout/SiteHeader.module.css
+@@ -0,0 +1,64 @@
++/* src/components/layout/SiteHeader.module.css */
++.header {
++  position: fixed;
++  inset-block-start: 0;
++  inset-inline: 0;
++  z-index: var(--z-header);
++}
++.bar {
++  display: grid;
++  grid-template-columns: 1fr auto 1fr;
++  align-items: center;
++  gap: var(--space-inline-lg);
++  block-size: var(--nav-height);
++  padding-inline: var(--space-inset-xl);
++}
++
++.wordmark {
++  justify-self: start;
++  font-family: var(--font-family-heading);
++  font-weight: 700;
++  font-size: var(--font-size-xl);
++  letter-spacing: var(--letter-spacing-tight);
++  text-transform: uppercase;
++  color: var(--text-default);
++  text-decoration: none;
++}
++
++.menuTrigger {
++  justify-self: center;
++  display: inline-flex;
++  align-items: center;
++  gap: var(--space-inset-sm);
++  background: none;
++  border: none;
++  cursor: pointer;
++  color: var(--text-default);
++  font-family: var(--font-family-code);
++  font-size: var(--font-size-xs);
++  font-weight: 500;
++  letter-spacing: var(--letter-spacing-wide);
++  text-transform: uppercase;
++}
++.bars {
++  display: inline-grid;
++  gap: 3px;
++}
++.bars span {
++  inline-size: 18px;
++  block-size: 2px;
++  background: currentColor;
++}
++
++.actions {
++  justify-self: end;
++  display: inline-flex;
++  align-items: center;
++  gap: var(--space-inset-sm);
++}
++
++@media (max-width: 768px) {
++  .ctaDesktop {
++    display: none;
++  } /* mobile keeps MENU + "+" only, like the reference */
++}
+diff --git a/src/components/layout/SiteHeader.tsx b/src/components/layout/SiteHeader.tsx
+new file mode 100644
+index 0000000..dad5bf9
+--- /dev/null
++++ b/src/components/layout/SiteHeader.tsx
+@@ -0,0 +1,55 @@
++// src/components/layout/SiteHeader.tsx
++"use client";
++
++import { useState } from "react";
++import { SITE } from "@/lib/site";
++import { ActionButton } from "@/components/ui/ActionButton";
++import { IconSquareButton } from "@/components/ui/IconSquareButton";
++import { MenuOverlay } from "./MenuOverlay";
++import styles from "./SiteHeader.module.css";
++
++export function SiteHeader() {
++  const [open, setOpen] = useState(false);
++
++  return (
++    <>
++      <header className={styles.header}>
++        <div className={styles.bar}>
++          <a
++            href="#hero"
++            className={styles.wordmark}
++            aria-label={`${SITE.wordmark} home`}
++          >
++            {SITE.wordmark}
++          </a>
++
++          <button
++            type="button"
++            className={styles.menuTrigger}
++            aria-haspopup="dialog"
++            aria-expanded={open}
++            aria-controls="menu-overlay"
++            onClick={() => setOpen(true)}
++          >
++            <span>Menu</span>
++            <span className={styles.bars} aria-hidden="true">
++              <span />
++              <span />
++            </span>
++          </button>
++
++          <div className={styles.actions}>
++            <ActionButton href={SITE.cta.href} className={styles.ctaDesktop}>
++              {SITE.cta.label}
++            </ActionButton>
++            <IconSquareButton label="Open menu" onClick={() => setOpen(true)} />
++          </div>
++        </div>
++      </header>
++
++      <MenuOverlay open={open} onClose={() => setOpen(false)} />
++    </>
++  );
++}
++
++export default SiteHeader;
+diff --git a/src/components/sections/About.tsx b/src/components/sections/About.tsx
+index 7b9cb5c..7d550c4 100644
+--- a/src/components/sections/About.tsx
++++ b/src/components/sections/About.tsx
+@@ -129,6 +129,7 @@ export function About() {
+   return (
+     <section
+       ref={sectionRef}
++      id="about"
+       className={styles.section}
+       aria-labelledby="about-title"
+     >
+diff --git a/src/components/sections/Contact.tsx b/src/components/sections/Contact.tsx
+index 888b767..4b9f106 100644
+--- a/src/components/sections/Contact.tsx
++++ b/src/components/sections/Contact.tsx
+@@ -71,6 +71,7 @@ export function Contact() {
+   return (
+     <section
+       ref={sectionRef}
++      id="contact"
+       className={styles.section}
+       aria-labelledby="contact-title"
+     >
+diff --git a/src/components/sections/Hero.module.css b/src/components/sections/Hero.module.css
+index 0212461..896037a 100644
+--- a/src/components/sections/Hero.module.css
++++ b/src/components/sections/Hero.module.css
+@@ -1,106 +1,209 @@
+-/* src/styles/Hero.module.css
+-   Type-led hero. Semantic tokens only. The name is the hero; orange appears
+-   nowhere here except a possible focus ring — this is a near-white display hit
+-   on the charcoal canvas (override.1). */
++/* src/components/sections/Hero.module.css
++   Good-Fella split on the Vanguard charcoal canvas. Semantic tokens only.
++   Orange appears only as the transient block-wipe + focus rings — signal, not field. */
+ 
+ .section {
+   position: relative;
+   min-block-size: 100svh;
+   display: grid;
+-  place-items: center;
++  align-items: center;
+   overflow: clip;
+-  padding-inline: var(--space-inset-xl);
+   background: var(--surface-bg-canvas);
++  padding-block-start: calc(var(--nav-height) + var(--space-section-sm));
++  padding-block-end: var(--space-section-sm);
++  padding-inline: var(--space-inset-xl);
+ }
+ 
+-/* faint ambient backdrop layer — drifts slower than the name for depth.
+-   Stays inside the neutral ramp; no orange wash. */
+-.ambient {
+-  position: absolute;
+-  inset: -10%;
+-  z-index: 0;
+-  pointer-events: none;
+-  background: radial-gradient(
+-    60% 50% at 50% 42%,
+-    color-mix(in srgb, var(--color-neutral-900) 80%, transparent),
+-    transparent 70%
+-  );
+-}
+-
+-.inner {
++.grid {
+   position: relative;
+   z-index: 1;
++  inline-size: min(100%, 1280px);
++  margin-inline: auto;
++  display: grid;
++  grid-template-columns: 7fr 5fr;
++  align-items: center;
++  gap: var(--space-section-sm);
++}
++
++.col {
+   display: flex;
+   flex-direction: column;
+-  align-items: center;
++  align-items: flex-start;
+   gap: var(--space-stack-lg);
+-  text-align: center;
+-  max-inline-size: 18ch;
+ }
+ 
+-/* ---- The name -------------------------------------------------------- */
++/* ---- eyebrow (resume header, verbatim) ---- */
++.eyebrow {
++  margin: 0;
++  font-family: var(--font-family-code);
++  font-size: var(--font-size-xs);
++  font-weight: 500;
++  letter-spacing: var(--letter-spacing-wide);
++  text-transform: uppercase;
++  color: var(--text-muted);
++}
+ 
++/* ---- name (the only h1) with double-block wipe ---- */
+ .h1 {
+   margin: 0;
+-  /* tilt perspective lives on the word-block, not here */
+ }
+-
+-.wordBlock {
++.line {
++  position: relative;
+   display: inline-block;
+-  font-family: var(--font-family-heading, var(--font-syne));
++}
++.name {
++  display: inline-block;
++  font-family: var(--font-family-heading);
+   font-weight: 700;
+-  /* fluid clamp: display/lg scale, breathes across viewports */
+-  font-size: clamp(2.5rem, 9vw, 6rem);
+-  line-height: 0.98;
++  font-size: clamp(2.75rem, 8vw, 6rem);
++  line-height: 0.96;
+   letter-spacing: var(--letter-spacing-tighter);
+   text-transform: uppercase;
+-  color: var(--text-default); /* #FAFAFA near-white */
++  color: var(--text-default);
+   text-wrap: balance;
+-
+-  /* CSS 3D tilt — driven by --rx/--ry from the pointer handler */
+-  transform: perspective(900px) rotateX(var(--ry, 0deg)) rotateY(var(--rx, 0deg));
+-  transform-style: preserve-3d;
+-  transition: transform var(--duration-transition) var(--easing-expressive);
+-  will-change: transform;
+ }
++.brandRect,
++.fgRect {
++  position: absolute;
++  inset: -0.08em -0.1em;
++  transform: scaleX(0);
++  transform-origin: right center;
++  pointer-events: none;
++}
++.brandRect {
++  background: var(--surface-control-brand);
++} /* orange flash */
++.fgRect {
++  background: var(--text-default);
++} /* foreground cover */
+ 
+-/* SplitText line wrapper: clip so chars rise from a clean masked edge */
+-.line {
++/* ---- lead ---- */
++.lead {
++  margin: 0;
++  max-inline-size: 46ch;
++  color: var(--text-muted);
++  font-size: var(--font-size-lg);
++  line-height: 1.5;
++  text-wrap: pretty;
++}
++.leadLine {
+   overflow: hidden;
+   display: block;
+-}
++} /* SplitText line mask */
+ 
+-/* ---- Sub-row (resume header line, verbatim) -------------------------- */
++/* ---- CTAs ---- */
++.cta {
++  display: flex;
++  flex-wrap: wrap;
++  align-items: center;
++  gap: var(--space-inline-lg);
++}
+ 
+-.subRow {
+-  margin: 0;
+-  font-family: var(--font-family-body, var(--font-inter));
+-  font-size: var(--font-size-xs);
+-  font-weight: 500;
+-  line-height: var(--line-height-sm);
++/* ---- experience strip (Good-Fella's logo row) ---- */
++.strip {
++  display: flex;
++  align-items: baseline;
++  flex-wrap: wrap;
++  gap: var(--space-inline-md);
++  margin-block-start: var(--space-stack-lg);
++}
++.stripLabel {
++  font-family: var(--font-family-code);
++  font-size: var(--font-size-2xs);
+   letter-spacing: var(--letter-spacing-wide);
+   text-transform: uppercase;
++  color: var(--text-subtle);
++}
++.stripItems {
++  display: flex;
++  flex-wrap: wrap;
++  gap: var(--space-inline-md);
++  list-style: none;
++  margin: 0;
++  padding: 0;
++}
++.stripItems li {
++  font-family: var(--font-family-heading);
++  font-weight: 700;
++  font-size: var(--font-size-sm);
++  text-transform: uppercase;
++  letter-spacing: var(--letter-spacing-tight);
+   color: var(--text-muted);
+-  max-inline-size: 44ch;
+-  text-wrap: balance;
++  transition: color var(--duration-hover) var(--easing-expressive);
++}
++.stripItems li:hover {
++  color: var(--text-default);
++}
++.stripMore {
++  color: var(--text-subtle) !important;
++  font-family: var(--font-family-code) !important;
++  font-weight: 500 !important;
+ }
+ 
+-/* ---- Responsive ------------------------------------------------------ */
++/* ---- portrait, melted into the canvas ---- */
++.portrait {
++  position: relative;
++  justify-self: end;
++  inline-size: 100%;
++  transform: perspective(1000px) rotateX(var(--ry, 0deg)) rotateY(var(--rx, 0deg));
++  transform-style: preserve-3d;
++  transition: transform var(--duration-transition) var(--easing-expressive);
++  will-change: transform;
++}
++.portraitImg {
++  display: block;
++  inline-size: 100%;
++  block-size: auto;
++  /* fade the text-facing (left) edge into the canvas */
++  mask-image: linear-gradient(to right, transparent 0%, #000 38%);
++  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 38%);
++}
++.portrait::after {
++  content: "";
++  position: absolute;
++  inset: 0;
++  pointer-events: none;
++  background:
++    linear-gradient(to right, var(--surface-bg-canvas) 0%, transparent 42%),
++    linear-gradient(to top, var(--surface-bg-canvas) 0%, transparent 28%);
++}
+ 
+-@media (max-width: 768px) {
+-  .inner {
+-    max-inline-size: 14ch;
++/* ---- responsive ---- */
++@media (max-width: 900px) {
++  .grid {
++    grid-template-columns: 1fr;
++    gap: var(--space-section-xs);
++  }
++  .portrait {
++    position: absolute;
++    inset-block: 0;
++    inset-inline-end: 0;
++    inline-size: 86%;
++    z-index: 0;
++    opacity: 0.5;
++    justify-self: end;
++    pointer-events: none;
+   }
+-  .subRow {
++  .portraitImg {
++    block-size: 100svh;
++    object-fit: cover;
++  }
++  .col {
++    position: relative;
++    z-index: 1;
++  }
++  .lead {
+     max-inline-size: 32ch;
+   }
+ }
+ 
+-/* ---- Reduced motion -------------------------------------------------- */
+-
+ @media (prefers-reduced-motion: reduce) {
+-  .wordBlock {
++  .portrait {
+     transform: none;
+     transition: none;
+   }
++  .brandRect,
++  .fgRect {
++    display: none;
++  }
+ }
+diff --git a/src/components/sections/Hero.tsx b/src/components/sections/Hero.tsx
+index 69735e1..df282e0 100644
+--- a/src/components/sections/Hero.tsx
++++ b/src/components/sections/Hero.tsx
+@@ -1,79 +1,168 @@
+ "use client";
+ 
+-// src/components/sections/Hero.tsx
+-// The 0–5s identity hit and the ONLY <h1>. Type-led, no photography
+-// (build guide §6.1). "EDGAR BONILLA G." enters as masked char-split lines
+-// (yPercent 110→0, rotate 4→0, opacity), then the sub-row resume line fades up
+-// after the last char. The word-block gets a CSS pointer-tilt (±6°, mouse-only,
+-// off under reduced motion). Idle parallax via data-speed.
+-//
+-// A11y: the real <h1> carries aria-label of the full name; the visible,
+-// split-and-animated text is aria-hidden so screen readers hear the name once.
++// Good-Fella-style landing: type-led left column + portrait right, on the
++// Vanguard charcoal canvas. The <h1> name reveals with a double-block wipe
++// (orange rect then foreground rect sweep across, then wipe away — orange as a
++// transient SIGNAL). Entrance is coordinated with the Loader curtain via the
++// "vanguard:loaded" event. Single <h1>; portrait is the intentional, reversible
++// deviation from build-guide §6.1 (deviation D1).
+ 
+ import { useRef } from "react";
++import Image from "next/image";
+ import {
+   gsap,
+   SplitText,
+   useGSAP,
+   EASE,
+-  DUR,
+   prefersReducedMotion,
+ } from "@/lib/gsap";
++import { SITE } from "@/lib/site";
++import { ActionButton } from "@/components/ui/ActionButton";
++import { UnderlineLink } from "@/components/ui/UnderlineLink";
+ import styles from "./Hero.module.css";
+ 
+-const NAME = "EDGAR BONILLA G.";
+-const SUBROW =
+-  "UI/UX DESIGNER · ACCESSIBLE HEALTH · WELLNESS · FITNESS · ENDURANCE · COSTA RICA · REMOTE-READY";
+-
+ export function Hero() {
+   const sectionRef = useRef<HTMLElement>(null);
+-  const h1Ref = useRef<HTMLHeadingElement>(null);
+-  const wordBlockRef = useRef<HTMLSpanElement>(null);
+-  const subRowRef = useRef<HTMLParagraphElement>(null);
++  const eyebrowRef = useRef<HTMLParagraphElement>(null);
++  const nameRef = useRef<HTMLSpanElement>(null);
++  const brandRectRef = useRef<HTMLSpanElement>(null);
++  const fgRectRef = useRef<HTMLSpanElement>(null);
++  const leadRef = useRef<HTMLParagraphElement>(null);
++  const ctaRef = useRef<HTMLDivElement>(null);
++  const stripRef = useRef<HTMLDivElement>(null);
++  const portraitRef = useRef<HTMLDivElement>(null);
+ 
+   useGSAP(
+     () => {
+-      if (prefersReducedMotion()) return; // text intact, no transform
++      const finalState = () => {
++        gsap.set(
++          [
++            nameRef.current,
++            eyebrowRef.current,
++            leadRef.current,
++            ctaRef.current,
++            stripRef.current,
++            portraitRef.current,
++          ],
++          { autoAlpha: 1, clearProps: "transform" },
++        );
++        gsap.set([brandRectRef.current, fgRectRef.current], { autoAlpha: 0 });
++      };
++
++      if (prefersReducedMotion()) {
++        finalState();
++        return;
++      }
+ 
+-      // Split the visible (aria-hidden) name into masked lines + chars.
+-      const split = new SplitText(wordBlockRef.current, {
+-        type: "lines,chars",
+-        linesClass: styles.line, // overflow:hidden per line -> clean rise edge
++      // mask the lead into lines for a staggered rise
++      const leadSplit = new SplitText(leadRef.current, {
++        type: "lines",
++        linesClass: styles.leadLine,
+       });
+ 
+-      const tl = gsap.timeline();
+-      tl.from(split.chars, {
+-        yPercent: 110,
+-        rotate: 4,
+-        autoAlpha: 0,
+-        stagger: 0.02,
+-        duration: DUR.layout,
+-        ease: EASE.expressive,
+-      }).from(
+-        subRowRef.current,
+-        { y: 16, autoAlpha: 0, duration: 0.5, ease: EASE.expressive },
+-        "-=0.3", // sub-row begins just before the name finishes
+-      );
+-
+-      // Idle parallax: foreground name leads, ambient backdrop trails.
+-      // (data-speed wiring handled by the global parallax driver, §1.2)
+-
+-      return () => split.revert();
++      let tl: gsap.core.Timeline | null = null;
++      const play = () => {
++        tl = gsap.timeline();
++        tl.set(
++          [eyebrowRef.current, leadRef.current, ctaRef.current, stripRef.current],
++          { autoAlpha: 0 },
++        )
++          .set(nameRef.current, { autoAlpha: 0 })
++          // 1) orange block sweeps across the name (origin right)
++          .fromTo(
++            brandRectRef.current,
++            { scaleX: 0, transformOrigin: "right center", autoAlpha: 1 },
++            { scaleX: 1, duration: 0.5, ease: EASE.power4InOut },
++          )
++          // 2) foreground block follows
++          .fromTo(
++            fgRectRef.current,
++            { scaleX: 0, transformOrigin: "right center", autoAlpha: 1 },
++            { scaleX: 1, duration: 0.5, ease: EASE.power4InOut },
++            "-=0.32",
++          )
++          // 3) reveal the name underneath the cover
++          .set(nameRef.current, { autoAlpha: 1 })
++          // 4) wipe both blocks away (origin left) -> text exposed
++          .to(
++            [fgRectRef.current, brandRectRef.current],
++            {
++              scaleX: 0,
++              transformOrigin: "left center",
++              duration: 0.5,
++              ease: EASE.power4InOut,
++              stagger: 0.08,
++            },
++          )
++          .set([fgRectRef.current, brandRectRef.current], { autoAlpha: 0 })
++          // 5) supporting content
++          .from(
++            eyebrowRef.current,
++            { yPercent: 40, autoAlpha: 0, duration: 0.5, ease: EASE.expressive },
++            "<",
++          )
++          .to(eyebrowRef.current, { autoAlpha: 1, duration: 0 }, "<")
++          .from(
++            leadSplit.lines,
++            {
++              yPercent: 110,
++              autoAlpha: 0,
++              stagger: 0.08,
++              duration: 0.6,
++              ease: EASE.expressive,
++            },
++            "-=0.2",
++          )
++          .to(leadRef.current, { autoAlpha: 1, duration: 0 }, "<")
++          .from(
++            ctaRef.current,
++            { y: 16, autoAlpha: 0, duration: 0.5, ease: EASE.expressive },
++            "-=0.3",
++          )
++          .to(ctaRef.current, { autoAlpha: 1, duration: 0 }, "<")
++          .from(
++            stripRef.current,
++            { autoAlpha: 0, duration: 0.5, ease: EASE.expressive },
++            "-=0.2",
++          )
++          .to(stripRef.current, { autoAlpha: 1, duration: 0 }, "<")
++          .from(
++            portraitRef.current,
++            { autoAlpha: 0, scale: 1.04, duration: 0.8, ease: EASE.expressive },
++            "<0.1",
++          );
++      };
++
++      // Coordinate with the Loader curtain. If it already lifted, play now.
++      const w = window as Window & { __vanguardLoaded?: boolean };
++      let handler: (() => void) | null = null;
++      if (w.__vanguardLoaded) {
++        play();
++      } else {
++        handler = () => play();
++        window.addEventListener("vanguard:loaded", handler, { once: true });
++      }
++
++      return () => {
++        if (handler) window.removeEventListener("vanguard:loaded", handler);
++        tl?.kill();
++        leadSplit.revert();
++      };
+     },
+     { scope: sectionRef },
+   );
+ 
+-  /* ---- CSS pointer-tilt on the word-block: ±6°, mouse + motion only ----- */
+-  const onTiltMove = (e: React.PointerEvent<HTMLSpanElement>) => {
++  // ---- CSS pointer-tilt on the portrait: ±5°, mouse + motion only ----------
++  const onTiltMove = (e: React.PointerEvent<HTMLDivElement>) => {
+     if (e.pointerType !== "mouse" || prefersReducedMotion()) return;
+     const el = e.currentTarget;
+     const r = el.getBoundingClientRect();
+     const x = (e.clientX - r.left) / r.width - 0.5;
+     const y = (e.clientY - r.top) / r.height - 0.5;
+-    el.style.setProperty("--rx", `${x * 12}deg`); // ±6°
+-    el.style.setProperty("--ry", `${-y * 12}deg`);
++    el.style.setProperty("--rx", `${x * 10}deg`);
++    el.style.setProperty("--ry", `${-y * 10}deg`);
+   };
+-  const onTiltLeave = (e: React.PointerEvent<HTMLSpanElement>) => {
++  const onTiltLeave = (e: React.PointerEvent<HTMLDivElement>) => {
+     e.currentTarget.style.setProperty("--rx", "0deg");
+     e.currentTarget.style.setProperty("--ry", "0deg");
+   };
+@@ -81,27 +170,75 @@ export function Hero() {
+   return (
+     <section
+       ref={sectionRef}
++      id="hero"
+       className={styles.section}
+       aria-label="Introduction"
+     >
+-      <span className={styles.ambient} data-speed="0.85" aria-hidden="true" />
+-
+-      <div className={styles.inner} data-speed="1.2">
+-        <h1 ref={h1Ref} className={styles.h1} aria-label={NAME}>
+-          <span
+-            ref={wordBlockRef}
+-            className={styles.wordBlock}
+-            aria-hidden="true"
+-            onPointerMove={onTiltMove}
+-            onPointerLeave={onTiltLeave}
+-          >
+-            {NAME}
+-          </span>
+-        </h1>
+-
+-        <p ref={subRowRef} className={styles.subRow}>
+-          {SUBROW}
+-        </p>
++      <div className={styles.grid}>
++        <div className={styles.col}>
++          <p ref={eyebrowRef} className={styles.eyebrow}>
++            {SITE.hero.eyebrow}
++          </p>
++
++          <h1 className={styles.h1} aria-label={SITE.hero.headline}>
++            <span className={styles.line}>
++              <span ref={nameRef} className={styles.name} aria-hidden="true">
++                {SITE.hero.headline}
++              </span>
++              <span
++                ref={brandRectRef}
++                className={styles.brandRect}
++                aria-hidden="true"
++              />
++              <span
++                ref={fgRectRef}
++                className={styles.fgRect}
++                aria-hidden="true"
++              />
++            </span>
++          </h1>
++
++          <p ref={leadRef} className={styles.lead}>
++            {SITE.hero.lead}
++          </p>
++
++          <div ref={ctaRef} className={styles.cta}>
++            <ActionButton href={SITE.hero.primary.href}>
++              {SITE.hero.primary.label}
++            </ActionButton>
++            <UnderlineLink href={SITE.hero.secondary.href}>
++              {SITE.hero.secondary.label}
++            </UnderlineLink>
++          </div>
++
++          <div ref={stripRef} className={styles.strip}>
++            <span className={styles.stripLabel}>{SITE.experience.eyebrow}</span>
++            <ul className={styles.stripItems}>
++              {SITE.experience.items.map((it) => (
++                <li key={it}>{it}</li>
++              ))}
++              <li className={styles.stripMore}>{SITE.experience.more}</li>
++            </ul>
++          </div>
++        </div>
++
++        <div
++          ref={portraitRef}
++          className={styles.portrait}
++          data-speed="0.9"
++          onPointerMove={onTiltMove}
++          onPointerLeave={onTiltLeave}
++        >
++          <Image
++            src={SITE.portrait.src}
++            alt={SITE.portrait.alt}
++            width={SITE.portrait.width}
++            height={SITE.portrait.height}
++            priority
++            sizes="(max-width: 768px) 90vw, 44vw"
++            className={styles.portraitImg}
++          />
++        </div>
+       </div>
+     </section>
+   );
+diff --git a/src/components/sections/Loader.tsx b/src/components/sections/Loader.tsx
+index 48db64e..764ab9e 100644
+--- a/src/components/sections/Loader.tsx
++++ b/src/components/sections/Loader.tsx
+@@ -36,6 +36,11 @@ export function Loader() {
+         document.body.style.overflow = "";
+         initMotion();
+         preloadPortraits();
++        // let the Hero start its entrance exactly when the curtain lifts
++        (
++          window as Window & { __vanguardLoaded?: boolean }
++        ).__vanguardLoaded = true;
++        window.dispatchEvent(new Event("vanguard:loaded"));
+       };
+ 
+       if (prefersReducedMotion()) {
+diff --git a/src/components/sections/Projects.tsx b/src/components/sections/Projects.tsx
+index 06664ad..17d6a1a 100644
+--- a/src/components/sections/Projects.tsx
++++ b/src/components/sections/Projects.tsx
+@@ -330,6 +330,7 @@ export function Projects() {
+   return (
+     <section
+       ref={sectionRef}
++      id="projects"
+       className={styles.section}
+       aria-label="Selected work"
+     >
+diff --git a/src/components/ui/ActionButton.module.css b/src/components/ui/ActionButton.module.css
+new file mode 100644
+index 0000000..f54a6ae
+--- /dev/null
++++ b/src/components/ui/ActionButton.module.css
+@@ -0,0 +1,87 @@
++/* src/components/ui/ActionButton.module.css */
++.button {
++  position: relative;
++  display: inline-flex;
++  align-items: center;
++  block-size: var(--size-10); /* 40px */
++  border: none;
++  background: var(--surface-control-brand); /* #FF4F18 */
++  color: var(--text-on-brand); /* #000 */
++  border-radius: var(--radius-control-md); /* sharp 2px */
++  overflow: hidden;
++  cursor: pointer;
++  text-decoration: none;
++  font-family: var(--font-family-code);
++  font-size: var(--font-size-xs);
++  font-weight: 500;
++  letter-spacing: var(--letter-spacing-wide);
++  text-transform: uppercase;
++  transition: opacity var(--duration-fast) var(--easing-expressive);
++}
++.button:focus-visible {
++  outline: var(--stroke-width-focus) solid var(--border-focus-on-brand);
++  outline-offset: 2px;
++}
++
++.inner {
++  position: relative;
++  display: flex;
++  align-items: center;
++  gap: var(--space-inset-2xs); /* 2px micro-gap */
++}
++
++.iconLead,
++.iconTrail {
++  display: grid;
++  place-items: center;
++  inline-size: var(--size-10);
++  block-size: var(--size-10);
++  background: var(--surface-control-brand);
++  transition: transform var(--duration-slow) var(--ease-power4-in-out);
++}
++.iconLead {
++  transform-origin: left center;
++  transform: rotate(-45deg) scale(0); /* hidden at rest */
++}
++.iconTrail {
++  position: absolute;
++  inset-inline-end: 0;
++  z-index: 1;
++  transform-origin: right center;
++  transform: rotate(0deg) scale(1); /* visible at rest, on the right */
++}
++
++.label {
++  display: grid;
++  place-items: center;
++  block-size: var(--size-10);
++  padding-inline: var(--space-inset-md);
++  background: var(--surface-control-brand);
++  white-space: nowrap;
++  /* shifted left so the resting trail-plus reads as the only glyph */
++  transform: translateX(
++    calc(-1 * (var(--size-10) + var(--space-inset-2xs)))
++  );
++  transition: transform var(--duration-slow) var(--ease-power4-in-out);
++}
++
++.button:hover .iconLead,
++.button:focus-visible .iconLead {
++  transform: rotate(0deg) scale(1);
++}
++.button:hover .iconTrail,
++.button:focus-visible .iconTrail {
++  transform: rotate(-45deg) scale(0);
++}
++.button:hover .label,
++.button:focus-visible .label {
++  transform: translateX(0);
++}
++
++@media (prefers-reduced-motion: reduce) {
++  .iconLead,
++  .iconTrail,
++  .label {
++    transition: none;
++  }
++}
+diff --git a/src/components/ui/ActionButton.tsx b/src/components/ui/ActionButton.tsx
+new file mode 100644
+index 0000000..63eb854
+--- /dev/null
++++ b/src/components/ui/ActionButton.tsx
+@@ -0,0 +1,73 @@
++// src/components/ui/ActionButton.tsx
++import type {
++  AnchorHTMLAttributes,
++  ButtonHTMLAttributes,
++  ReactNode,
++} from "react";
++import styles from "./ActionButton.module.css";
++
++function Plus() {
++  return (
++    <svg
++      viewBox="0 0 12 12"
++      width="12"
++      height="12"
++      fill="none"
++      aria-hidden="true"
++    >
++      <path
++        d="M6 1v10M1 6h10"
++        stroke="currentColor"
++        strokeWidth="1.5"
++        strokeLinecap="square"
++      />
++    </svg>
++  );
++}
++
++type Base = { children: ReactNode; iconLeading?: never };
++type AsButton = Base &
++  ButtonHTMLAttributes<HTMLButtonElement> & { href?: never };
++type AsAnchor = Base &
++  AnchorHTMLAttributes<HTMLAnchorElement> & { href: string };
++
++const isAnchor = (p: AsButton | AsAnchor): p is AsAnchor =>
++  typeof (p as AsAnchor).href === "string";
++
++export function ActionButton(props: AsButton | AsAnchor) {
++  const { children, className } = props;
++  const cls = [styles.button, className].filter(Boolean).join(" ");
++
++  const inner = (
++    <span className={styles.inner}>
++      <span className={styles.iconLead} aria-hidden="true">
++        <Plus />
++      </span>
++      <span className={styles.label}>{children}</span>
++      <span className={styles.iconTrail} aria-hidden="true">
++        <Plus />
++      </span>
++    </span>
++  );
++
++  if (isAnchor(props)) {
++    const rest = { ...props };
++    delete (rest as Partial<AsAnchor>).children;
++    delete (rest as Partial<AsAnchor>).className;
++    return (
++      <a className={cls} {...rest}>
++        {inner}
++      </a>
++    );
++  }
++  const rest = { ...props };
++  delete (rest as Partial<AsButton>).children;
++  delete (rest as Partial<AsButton>).className;
++  return (
++    <button className={cls} {...rest}>
++      {inner}
++    </button>
++  );
++}
++
++export default ActionButton;
+diff --git a/src/components/ui/IconSquareButton.module.css b/src/components/ui/IconSquareButton.module.css
+new file mode 100644
+index 0000000..c316318
+--- /dev/null
++++ b/src/components/ui/IconSquareButton.module.css
+@@ -0,0 +1,29 @@
++/* src/components/ui/IconSquareButton.module.css */
++.button {
++  display: grid;
++  place-items: center;
++  inline-size: var(--size-10);
++  block-size: var(--size-10);
++  border: none;
++  background: var(--surface-control-brand);
++  color: var(--text-on-brand);
++  border-radius: var(--radius-control-md);
++  cursor: pointer;
++  transition: transform var(--duration-transition) var(--ease-power4-in-out);
++}
++.button:hover {
++  transform: rotate(90deg);
++}
++.button:focus-visible {
++  outline: var(--stroke-width-focus) solid var(--border-focus-on-brand);
++  outline-offset: 2px;
++}
++
++@media (prefers-reduced-motion: reduce) {
++  .button {
++    transition: none;
++  }
++  .button:hover {
++    transform: none;
++  }
++}
+diff --git a/src/components/ui/IconSquareButton.tsx b/src/components/ui/IconSquareButton.tsx
+new file mode 100644
+index 0000000..1e46d67
+--- /dev/null
++++ b/src/components/ui/IconSquareButton.tsx
+@@ -0,0 +1,36 @@
++// src/components/ui/IconSquareButton.tsx
++import type { ButtonHTMLAttributes } from "react";
++import styles from "./IconSquareButton.module.css";
++
++type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
++  /** Required accessible name — this control is icon-only (design system §29.1). */
++  label: string;
++};
++
++export function IconSquareButton({ label, className, ...props }: Props) {
++  return (
++    <button
++      type="button"
++      aria-label={label}
++      className={[styles.button, className].filter(Boolean).join(" ")}
++      {...props}
++    >
++      <svg
++        viewBox="0 0 12 12"
++        width="12"
++        height="12"
++        fill="none"
++        aria-hidden="true"
++      >
++        <path
++          d="M6 1v10M1 6h10"
++          stroke="currentColor"
++          strokeWidth="1.5"
++          strokeLinecap="square"
++        />
++      </svg>
++    </button>
++  );
++}
++
++export default IconSquareButton;
+diff --git a/src/components/ui/UnderlineLink.module.css b/src/components/ui/UnderlineLink.module.css
+new file mode 100644
+index 0000000..db2507c
+--- /dev/null
++++ b/src/components/ui/UnderlineLink.module.css
+@@ -0,0 +1,52 @@
++/* src/components/ui/UnderlineLink.module.css */
++.link {
++  position: relative;
++  display: inline-block;
++  color: var(--text-default);
++  text-decoration: none;
++  font-weight: 500;
++}
++.link:focus-visible {
++  outline: var(--stroke-width-focus) solid var(--border-focus);
++  outline-offset: 4px;
++}
++.rule {
++  position: absolute;
++  inset-inline: 0;
++  inset-block-end: -4px;
++  block-size: 1px;
++  pointer-events: none;
++}
++.out,
++.in {
++  position: absolute;
++  inset: 0;
++  background: currentColor;
++  transition: transform var(--duration-slow) cubic-bezier(0.625, 0.05, 0, 1);
++}
++.out {
++  transform: scaleX(1);
++  transform-origin: left;
++}
++.in {
++  transform: scaleX(0);
++  transform-origin: right;
++}
++.link:hover .out,
++.link:focus-visible .out {
++  transform: scaleX(0);
++  transform-origin: right;
++}
++.link:hover .in,
++.link:focus-visible .in {
++  transform: scaleX(1);
++  transform-origin: left;
++  transition-delay: 0.18s;
++}
++
++@media (prefers-reduced-motion: reduce) {
++  .out,
++  .in {
++    transition: none;
++  }
++}
+diff --git a/src/components/ui/UnderlineLink.tsx b/src/components/ui/UnderlineLink.tsx
+new file mode 100644
+index 0000000..d482f2e
+--- /dev/null
++++ b/src/components/ui/UnderlineLink.tsx
+@@ -0,0 +1,22 @@
++// src/components/ui/UnderlineLink.tsx
++import type { AnchorHTMLAttributes, ReactNode } from "react";
++import styles from "./UnderlineLink.module.css";
++
++type Props = AnchorHTMLAttributes<HTMLAnchorElement> & { children: ReactNode };
++
++export function UnderlineLink({ children, className, ...props }: Props) {
++  return (
++    <a
++      className={[styles.link, className].filter(Boolean).join(" ")}
++      {...props}
++    >
++      <span className={styles.text}>{children}</span>
++      <span className={styles.rule} aria-hidden="true">
++        <span className={styles.out} />
++        <span className={styles.in} />
++      </span>
++    </a>
++  );
++}
++
++export default UnderlineLink;
+diff --git a/src/lib/gsap.ts b/src/lib/gsap.ts
+index f7758cc..aabcdeb 100644
+--- a/src/lib/gsap.ts
++++ b/src/lib/gsap.ts
+@@ -15,6 +15,7 @@ export const EASE = {
+   expressive: "expo.out",
+   emphasized: "power4.out",
+   standard: "power2.out",
++  power4InOut: "power4.inOut", // matches --ease-power4-in-out
+   linear: "none",
+ } as const;
+ 
+diff --git a/src/lib/site.ts b/src/lib/site.ts
+new file mode 100644
+index 0000000..560e61c
+--- /dev/null
++++ b/src/lib/site.ts
+@@ -0,0 +1,56 @@
++// src/lib/site.ts
++// Nav + Hero copy and links. Resume-grounded (build-guide §2); no project claims
++// live here (those stay in content.ts, claim audit check 13).
++
++export interface NavLink {
++  label: string;
++  href: string;
++}
++
++export const SITE = {
++  wordmark: "EB.", // short blocky mark, à la Good-Fella's "GOOD"; swap to "EDGAR" if preferred
++
++  nav: [
++    { label: "Home", href: "#hero" },
++    { label: "Work", href: "#projects" },
++    { label: "About", href: "#about" },
++    { label: "Contact", href: "#contact" },
++  ] as NavLink[],
++
++  cta: {
++    label: "Let's work together",
++    href: "mailto:erbonilla@outlook.com?subject=Let%27s%20work%20together",
++  },
++
++  hero: {
++    // resume header, verbatim (build-guide §6.1) — rendered as the muted eyebrow
++    eyebrow:
++      "UI/UX Designer · Accessible Health · Wellness · Fitness · Endurance",
++    headline: "Edgar Bonilla G.", // CSS uppercases it; the only <h1>
++    // resume-grounded value line (build-guide §2 working method / differentiator)
++    lead: "I design accessible health, wellness, fitness and endurance products — the kind people can actually use under fatigue, glare and real stakes.",
++    primary: { label: "See the work", href: "#projects" },
++    secondary: { label: "About me", href: "#about" },
++  },
++
++  // Good-Fella's logo strip → resume-true experience strip (employers, labelled honestly)
++  experience: {
++    eyebrow: "Experience",
++    items: ["Kyndryl", "Amazon", "HP", "Oxygeno Coaching"],
++    more: "+ more",
++  },
++
++  social: {
++    email: "erbonilla@outlook.com",
++    linkedin: "https://linkedin.com/in/edgarbonillag",
++    resumeEn: "/assets/edgar-bonilla-resume.pdf",
++    resumeEs: "/assets/edgar-bonilla-resume-es.pdf",
++  },
++
++  portrait: {
++    src: "/assets/hero-me-left.png", // next/image serves AVIF/WebP; swap to .webp if generated
++    width: 1536,
++    height: 1024,
++    alt: "Edgar Bonilla G., UX/UI designer",
++  },
++} as const;
+diff --git a/src/styles/tokens.css b/src/styles/tokens.css
+index 42c6054..cf7e432 100644
+--- a/src/styles/tokens.css
++++ b/src/styles/tokens.css
+@@ -62,6 +62,9 @@
+   /* ---- primitives: typography ---- */
+   --font-family-heading: var(--font-syne);
+   --font-family-body: var(--font-inter);
++  /* code/mono family (system §11.1) — completes the family; powers nav + button micro-labels */
++  --font-family-code: var(--font-jetbrains-mono), ui-monospace, "SFMono-Regular",
++    monospace;
+ 
+   --font-size-2xs: 11px;
+   --font-size-xs: 12px;
+@@ -103,6 +106,7 @@
+   --duration-slower: 1000ms;
+   --easing-expressive: cubic-bezier(0.16, 1, 0.3, 1);
+   --easing-emphasized: cubic-bezier(0.2, 0, 0, 1);
++  --ease-power4-in-out: cubic-bezier(0.76, 0, 0.24, 1); /* Good-Fella's ease-power4-in-out */
+ 
+   /* ---- primitives: shadow (string form for CSS; effect vars in Figma) ---- */
+   --shadow-sm: rgba(0, 0, 0, 0.25) 0px 25px 50px -12px;
+@@ -154,6 +158,12 @@
+   /* ---- semantic: elevation ---- */
+   --elevation-shadow-lg: var(--shadow-lg);
+   --elevation-shadow-sm: var(--shadow-sm);
++
++  /* ---- semantic: chrome (stacking + nav height) ---- */
++  --z-header: 200; /* system §12.3 sticky */
++  --z-menu: 600; /* system §12.3 popover/modal — above header + content */
++  --nav-height: var(--size-14); /* 56px */
++  --border-focus-on-brand: var(--color-black); /* visible focus ON orange (6.38:1) */
+ }
+ 
+ /* ---- dark mode + neutral-canvas override.1 ---- */

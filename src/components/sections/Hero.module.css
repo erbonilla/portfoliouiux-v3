@@ -1,106 +1,209 @@
-/* src/styles/Hero.module.css
-   Type-led hero. Semantic tokens only. The name is the hero; orange appears
-   nowhere here except a possible focus ring — this is a near-white display hit
-   on the charcoal canvas (override.1). */
+/* src/components/sections/Hero.module.css
+   Good-Fella split on the Vanguard charcoal canvas. Semantic tokens only.
+   Orange appears only as the transient block-wipe + focus rings — signal, not field. */
 
 .section {
   position: relative;
   min-block-size: 100svh;
   display: grid;
-  place-items: center;
+  align-items: center;
   overflow: clip;
-  padding-inline: var(--space-inset-xl);
   background: var(--surface-bg-canvas);
+  padding-block-start: calc(var(--nav-height) + var(--space-section-sm));
+  padding-block-end: var(--space-section-sm);
+  padding-inline: var(--space-inset-xl);
 }
 
-/* faint ambient backdrop layer — drifts slower than the name for depth.
-   Stays inside the neutral ramp; no orange wash. */
-.ambient {
-  position: absolute;
-  inset: -10%;
-  z-index: 0;
-  pointer-events: none;
-  background: radial-gradient(
-    60% 50% at 50% 42%,
-    color-mix(in srgb, var(--color-neutral-900) 80%, transparent),
-    transparent 70%
-  );
-}
-
-.inner {
+.grid {
   position: relative;
   z-index: 1;
+  inline-size: min(100%, 1280px);
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: 7fr 5fr;
+  align-items: center;
+  gap: var(--space-section-sm);
+}
+
+.col {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--space-stack-lg);
-  text-align: center;
-  max-inline-size: 18ch;
 }
 
-/* ---- The name -------------------------------------------------------- */
+/* ---- eyebrow (resume header, verbatim) ---- */
+.eyebrow {
+  margin: 0;
+  font-family: var(--font-family-code);
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
 
+/* ---- name (the only h1) with double-block wipe ---- */
 .h1 {
   margin: 0;
-  /* tilt perspective lives on the word-block, not here */
 }
-
-.wordBlock {
+.line {
+  position: relative;
   display: inline-block;
-  font-family: var(--font-family-heading, var(--font-syne));
+}
+.name {
+  display: inline-block;
+  font-family: var(--font-family-heading);
   font-weight: 700;
-  /* fluid clamp: display/lg scale, breathes across viewports */
-  font-size: clamp(2.5rem, 9vw, 6rem);
-  line-height: 0.98;
+  font-size: clamp(2.75rem, 8vw, 6rem);
+  line-height: 0.96;
   letter-spacing: var(--letter-spacing-tighter);
   text-transform: uppercase;
-  color: var(--text-default); /* #FAFAFA near-white */
+  color: var(--text-default);
   text-wrap: balance;
+}
+.brandRect,
+.fgRect {
+  position: absolute;
+  inset: -0.08em -0.1em;
+  transform: scaleX(0);
+  transform-origin: right center;
+  pointer-events: none;
+}
+.brandRect {
+  background: var(--surface-control-brand);
+} /* orange flash */
+.fgRect {
+  background: var(--text-default);
+} /* foreground cover */
 
-  /* CSS 3D tilt — driven by --rx/--ry from the pointer handler */
-  transform: perspective(900px) rotateX(var(--ry, 0deg)) rotateY(var(--rx, 0deg));
+/* ---- lead ---- */
+.lead {
+  margin: 0;
+  max-inline-size: 46ch;
+  color: var(--text-muted);
+  font-size: var(--font-size-lg);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.leadLine {
+  overflow: hidden;
+  display: block;
+} /* SplitText line mask */
+
+/* ---- CTAs ---- */
+.cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-inline-lg);
+}
+
+/* ---- experience strip (Good-Fella's logo row) ---- */
+.strip {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-inline-md);
+  margin-block-start: var(--space-stack-lg);
+}
+.stripLabel {
+  font-family: var(--font-family-code);
+  font-size: var(--font-size-2xs);
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
+  color: var(--text-subtle);
+}
+.stripItems {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-inline-md);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.stripItems li {
+  font-family: var(--font-family-heading);
+  font-weight: 700;
+  font-size: var(--font-size-sm);
+  text-transform: uppercase;
+  letter-spacing: var(--letter-spacing-tight);
+  color: var(--text-muted);
+  transition: color var(--duration-hover) var(--easing-expressive);
+}
+.stripItems li:hover {
+  color: var(--text-default);
+}
+.stripMore {
+  color: var(--text-subtle) !important;
+  font-family: var(--font-family-code) !important;
+  font-weight: 500 !important;
+}
+
+/* ---- portrait, melted into the canvas ---- */
+.portrait {
+  position: relative;
+  justify-self: end;
+  inline-size: 100%;
+  transform: perspective(1000px) rotateX(var(--ry, 0deg)) rotateY(var(--rx, 0deg));
   transform-style: preserve-3d;
   transition: transform var(--duration-transition) var(--easing-expressive);
   will-change: transform;
 }
-
-/* SplitText line wrapper: clip so chars rise from a clean masked edge */
-.line {
-  overflow: hidden;
+.portraitImg {
   display: block;
+  inline-size: 100%;
+  block-size: auto;
+  /* fade the text-facing (left) edge into the canvas */
+  mask-image: linear-gradient(to right, transparent 0%, #000 38%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 38%);
+}
+.portrait::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(to right, var(--surface-bg-canvas) 0%, transparent 42%),
+    linear-gradient(to top, var(--surface-bg-canvas) 0%, transparent 28%);
 }
 
-/* ---- Sub-row (resume header line, verbatim) -------------------------- */
-
-.subRow {
-  margin: 0;
-  font-family: var(--font-family-body, var(--font-inter));
-  font-size: var(--font-size-xs);
-  font-weight: 500;
-  line-height: var(--line-height-sm);
-  letter-spacing: var(--letter-spacing-wide);
-  text-transform: uppercase;
-  color: var(--text-muted);
-  max-inline-size: 44ch;
-  text-wrap: balance;
-}
-
-/* ---- Responsive ------------------------------------------------------ */
-
-@media (max-width: 768px) {
-  .inner {
-    max-inline-size: 14ch;
+/* ---- responsive ---- */
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: 1fr;
+    gap: var(--space-section-xs);
   }
-  .subRow {
+  .portrait {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    inline-size: 86%;
+    z-index: 0;
+    opacity: 0.5;
+    justify-self: end;
+    pointer-events: none;
+  }
+  .portraitImg {
+    block-size: 100svh;
+    object-fit: cover;
+  }
+  .col {
+    position: relative;
+    z-index: 1;
+  }
+  .lead {
     max-inline-size: 32ch;
   }
 }
 
-/* ---- Reduced motion -------------------------------------------------- */
-
 @media (prefers-reduced-motion: reduce) {
-  .wordBlock {
+  .portrait {
     transform: none;
     transition: none;
+  }
+  .brandRect,
+  .fgRect {
+    display: none;
   }
 }

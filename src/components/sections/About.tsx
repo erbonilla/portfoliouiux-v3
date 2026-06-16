@@ -129,6 +129,7 @@ export function About() {
   return (
     <section
       ref={sectionRef}
+      id="about"
       className={styles.section}
       aria-labelledby="about-title"
     >
