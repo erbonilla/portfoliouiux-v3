@@ -26,7 +26,7 @@ Every generated image must obey this so the gallery reads as one world:
 > visible UI chrome that isn't part of a real screenshot.
 
 **Important on the project screens:** assets 01–04 are **composites** — the
-generated image is the premium *frame/environment*, and you composite the **real
+generated image is the premium _frame/environment_, and you composite the **real
 product screenshots** into it in post (build guide §9). Do not ask the model to
 invent fake app UI; ask for an empty device/frame/surface with the right lighting
 and let the real captures drop in. Project teals (`#14B8A6` Osteóplus,
@@ -54,6 +54,7 @@ Restrained, premium, healthcare-grade calm. Single subtle warm-orange (#FF4F18)
 rim-light accent on one edge only. No text, no fake UI, no logos. Negative space
 top and right for copy.
 ```
+
 **Post:** composite the real Osteóplus Today-view + clinic-home captures onto the
 two surfaces. Teal `#14B8A6` lives only inside those screenshots.
 
@@ -70,6 +71,7 @@ Sense of motion and water without literal water — a quiet, precise, athletic
 calm. Sharp tight corners. One restrained warm-orange (#FF4F18) accent glint.
 No text, no fake UI, no logos. Negative space left for copy.
 ```
+
 **Post:** composite the real Atlan homepage capture. Deep-ocean `#061A26` and
 product teal `#0E8A9A` live only inside the screenshot.
 
@@ -89,6 +91,7 @@ slowly. One restrained orange (#FF4F18) point of light that breathes once per
 loop. No legible text, no UI screens, no faces in focus. Premium, mysterious,
 restrained. Seamless loop. 6–10 seconds.
 ```
+
 **Poster:** export the calmest single frame (the breath at rest) as the `.jpg`
 poster — it must carry the meaning on its own, because the video is hidden under
 reduced motion.
@@ -119,6 +122,7 @@ detail area fills the frame, blank/neutral for a CTA-screenshot composite. Sharp
 corners, premium calm, one subtle orange (#FF4F18) edge accent. No text, no fake
 UI.
 ```
+
 **Post:** composite the real Osteóplus CTA capture.
 
 ### 2.2 `asset-04-atlan-closeup-mobile` — Atlan hover/secondary
@@ -130,6 +134,7 @@ undertone in shadow only, blank/neutral for a mobile-screenshot composite.
 Athletic precision, restrained. Sharp corners, one orange (#FF4F18) glint. No
 text, no fake UI.
 ```
+
 **Post:** composite the real Atlan mobile capture.
 
 ---
@@ -149,6 +154,7 @@ fading to pure black at all edges. No focal point, no orange, no shapes that rea
 as objects. Must sit quietly behind bold uppercase display type without competing.
 Very low contrast.
 ```
+
 **Wiring:** place behind the Hero word-block at `data-speed="0.85"`; it must stay
 low-contrast or it breaks the 0–5s type-led read (build guide §6.1).
 

@@ -1,0 +1,745 @@
+From 48a776dbc2b0fd6df9513adb7ee8ff82f2ada031 Mon Sep 17 00:00:00 2001
+From: Claude <claude@local>
+Date: Thu, 18 Jun 2026 14:45:59 +0000
+Subject: [PATCH] feat(about): full-bleed organic ignition band + fix Intro
+ seam overlap
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Rebuild About from a side-by-side card into a full-bleed portrait band: the
+grayscale face fills the page width and looks down into the copy, which is
+composed OVER a neutral scrim (not beside a small card). Orange is revealed
+organically along the cursor — cursor-trailing radial mask with a turbulence-
+displaced edge (CSS + SVG + gsap.quickTo, no WebGL) — so it stays signal, never
+a resting wash.
+
+- grayscale rest = neutral on-canvas; orange = revealed (override §1 preserved)
+- fine pointer: organic disc trails cursor; touch: scroll-driven bloom (no
+  filter, keeps low-end GPUs cheap); reduced motion: static centred bloom @50%
+- neutral scrim gradient keeps overlaid text AA over photo + reveal
+- band parallax via data-speed=0.88 (the mohamedshehata.net photo drift)
+- Intro: remove pin (pinSpacing:false bled the line down over Hero/About) —
+  the opaque full-bleed About + un-pinned Intro resolve the seam overlap
+- new src/lib/useIgniteReveal.ts; typed @property --mx/--my/--rx in globals
+- Three.js fluid remains Tier 3 (deferred, gated)
+---
+ src/app/globals.css                      |  21 +++
+ src/components/sections/About.module.css | 158 ++++++++++------
+ src/components/sections/About.tsx        | 222 +++++++++++++----------
+ src/components/sections/Intro.tsx        |   5 +-
+ src/lib/useIgniteReveal.ts               | 114 ++++++++++++
+ 5 files changed, 363 insertions(+), 157 deletions(-)
+ create mode 100644 src/lib/useIgniteReveal.ts
+
+diff --git a/src/app/globals.css b/src/app/globals.css
+index ad918bf..0a0bd18 100644
+--- a/src/app/globals.css
++++ b/src/app/globals.css
+@@ -65,3 +65,24 @@ main {
+     transition-duration: 0.01ms !important;
+   }
+ }
++
++/* ---- Ignition-reveal custom properties (About portrait) ----------------- */
++/* Typed so the values interpolate cleanly and the compositor gets a hint.
++   inherits:false → they live on the orange layer itself (set imperatively by
++   useIgniteReveal). --rx is a px radius carried as a unitless number (CSS
++   forbids % radii on `circle`). */
++@property --mx {
++  syntax: "<number>";
++  inherits: false;
++  initial-value: 50;
++}
++@property --my {
++  syntax: "<number>";
++  inherits: false;
++  initial-value: 50;
++}
++@property --rx {
++  syntax: "<number>";
++  inherits: false;
++  initial-value: 0;
++}
+diff --git a/src/components/sections/About.module.css b/src/components/sections/About.module.css
+index a0dde6c..5cfbbc5 100644
+--- a/src/components/sections/About.module.css
++++ b/src/components/sections/About.module.css
+@@ -1,88 +1,130 @@
+-/* src/styles/About.module.css
+-   Semantic tokens only (design system §39). Orange appears as signal: resume
+-   button border, the portrait's igniting frame, focus ring. Canvas stays #050505. */
++/* src/components/sections/About.module.css
++   FULL-BLEED portrait band. grayscale = rest (neutral, on-canvas); orange is
++   revealed organically along the cursor (signal, never a resting wash). All
++   text is composed OVER the band on a neutral scrim so contrast stays AA
++   regardless of the reveal. Semantic tokens only; raw values carry a QA note. */
+ 
+ .section {
++  position: relative;
++  isolation: isolate;
++  overflow: hidden;
++  min-block-size: clamp(
++    680px,
++    96svh,
++    1040px
++  ); /* QA exception: full-bleed band */
++  display: flex;
++  align-items: flex-end;
+   padding-block: var(--space-section-xl);
+   padding-inline: var(--space-inset-xl);
++  /* opaque charcoal — also covers any bleed from the pinned Intro line above */
+   background: var(--surface-bg-canvas);
+ }
+ 
+-.grid {
+-  display: grid;
+-  grid-template-columns: 5fr 7fr;
+-  align-items: center;
+-  gap: var(--space-section-md);
+-  max-inline-size: 1200px;
+-  margin-inline: auto;
+-}
+-
+-/* ---- Portrait: glass card with two stacked, pixel-aligned frames -------- */
+-
+-.portraitCol {
+-  min-inline-size: 0;
+-}
++/* ---- Full-bleed portrait band ------------------------------------------ */
+ 
+-.portraitCard {
+-  position: relative;
+-  aspect-ratio: 1672 / 941;
+-  overflow: hidden;
+-  border: var(--stroke-width-default) solid var(--border-default);
+-  border-radius: var(--radius-surface-md);
+-  background: var(--surface-bg-default);
+-  box-shadow: var(--elevation-shadow-lg);
+-  backdrop-filter: blur(var(--blur-glass));
+-  cursor: pointer;
++/* oversized so the parallax drift never exposes an edge */
++.band {
++  position: absolute;
++  inset: -8% 0;
++  z-index: 0;
+ }
+ 
+-.portrait,
+-.portraitOrange {
++.base,
++.reveal {
+   position: absolute;
+   inset: 0;
+   inline-size: 100%;
+   block-size: 100%;
+   object-fit: cover;
++  object-position: center 16%; /* QA exception: frame the downward gaze near top */
+   display: block;
+ }
+ 
+-/* orange frame sits on top, hidden until hover/focus crossfades it in */
+-.portraitOrange {
+-  opacity: 0;
+-  visibility: hidden; /* autoAlpha toggles both */
++/* wrapper carries the turbulence filter (set by JS while revealing) so the
++   displacement warps the *masked edge*, not just the orange interior. */
++.revealWrap {
++  position: absolute;
++  inset: 0;
+ }
+ 
+-.portraitCard:focus-visible {
+-  outline: var(--stroke-width-focus) solid var(--border-focus);
+-  outline-offset: 2px;
++/* orange reveal: always painted, shown through a cursor-trailing radial mask
++   with an organic, turbulence-displaced edge (filter toggled on by JS only
++   while a fine pointer reveals). --rx:0 at rest => hidden => band rests gray. */
++.reveal {
++  --mx: 50;
++  --my: 50;
++  --rx: 0;
++  -webkit-mask-image: radial-gradient(
++    circle calc(var(--rx) * 1px) at calc(var(--mx) * 1%) calc(var(--my) * 1%),
++    #000 0,
++    #000 55%,
++    transparent 100%
++  );
++  mask-image: radial-gradient(
++    circle calc(var(--rx) * 1px) at calc(var(--mx) * 1%) calc(var(--my) * 1%),
++    #000 0,
++    #000 55%,
++    transparent 100%
++  );
++}
++
++/* SVG <filter> host — visually empty */
++.defs {
++  position: absolute;
++  inline-size: 0;
++  block-size: 0;
++  pointer-events: none;
++}
++
++/* neutral scrim keeps overlaid text readable over photo + reveal (AA) */
++.scrim {
++  position: absolute;
++  inset: 0;
++  z-index: 1;
++  pointer-events: none;
++  background: linear-gradient(
++    180deg,
++    transparent 0%,
++    transparent 28%,
++    color-mix(in srgb, var(--color-neutral-950) 55%, transparent) 56%,
++    color-mix(in srgb, var(--color-neutral-950) 92%, transparent) 100%
++  );
+ }
+ 
+-/* ---- Copy column -------------------------------------------------------- */
++/* ---- Overlaid content -------------------------------------------------- */
+ 
+-.copyCol {
++.content {
++  position: relative;
++  z-index: 2;
++  inline-size: min(100%, 1120px); /* QA exception: content measure cap */
++  margin-inline: auto;
+   display: flex;
+   flex-direction: column;
+   gap: var(--space-stack-lg);
+-  min-inline-size: 0;
+ }
+ 
+ .title {
+   font-family: var(--font-family-heading, var(--font-syne));
+   font-weight: 700;
+-  font-size: var(--font-size-4xl);
+-  line-height: var(--line-height-4xl);
++  font-size: var(--font-size-5xl);
++  line-height: var(--line-height-5xl);
+   letter-spacing: var(--letter-spacing-tighter);
+   text-transform: uppercase;
+   color: var(--text-default);
+   margin: 0;
++  max-inline-size: 18ch;
+ }
+ 
+ .lead {
+   font-family: var(--font-family-body, var(--font-inter));
+   font-size: var(--font-size-lg);
+   line-height: var(--line-height-lg);
+-  color: var(--text-muted);
++  color: var(
++    --text-default
++  ); /* near-white over the scrim for punch + contrast */
+   margin: 0;
+-  max-inline-size: 56ch;
++  max-inline-size: 60ch;
+ }
+ 
+ /* ---- Capability tags ---------------------------------------------------- */
+@@ -104,9 +146,10 @@
+   letter-spacing: var(--letter-spacing-wide);
+   text-transform: uppercase;
+   color: var(--text-muted);
+-  background: var(--surface-bg-subtle);
+-  border: var(--stroke-width-default) solid var(--border-subtle);
++  background: color-mix(in srgb, var(--color-neutral-950) 55%, transparent);
++  border: var(--stroke-width-default) solid var(--border-default);
+   border-radius: var(--radius-pill);
++  backdrop-filter: blur(var(--blur-glass));
+ }
+ 
+ /* ---- Resume actions ----------------------------------------------------- */
+@@ -131,7 +174,8 @@
+   font-weight: 500;
+   letter-spacing: var(--letter-spacing-wider);
+   text-transform: uppercase;
+-  transition: color var(--duration-hover) var(--easing-expressive),
++  transition:
++    color var(--duration-hover) var(--easing-expressive),
+     border-color var(--duration-hover) var(--easing-expressive);
+ }
+ .btnSecondary:hover {
+@@ -171,7 +215,7 @@
+   list-style: none;
+   margin: 0;
+   padding: 0;
+-  border-block-start: var(--stroke-width-default) solid var(--border-subtle);
++  border-block-start: var(--stroke-width-default) solid var(--border-default);
+   padding-block-start: var(--space-stack-md);
+ }
+ 
+@@ -187,24 +231,28 @@
+ /* ---- Responsive --------------------------------------------------------- */
+ 
+ @media (max-width: 768px) {
+-  .grid {
+-    grid-template-columns: 1fr;
+-    gap: var(--space-section-sm);
++  .section {
++    min-block-size: clamp(560px, 88svh, 820px);
++  }
++  .base,
++  .reveal {
++    object-position: center 12%;
+   }
+   .title {
+     font-size: var(--font-size-3xl);
+     line-height: var(--line-height-3xl);
+   }
++  .content {
++    gap: var(--space-stack-md);
++  }
+ }
+ 
+ /* ---- Reduced motion ----------------------------------------------------- */
+ 
+ @media (prefers-reduced-motion: reduce) {
+-  .portraitCard {
+-    cursor: default;
+-  }
+-  /* the orange frame is revealed by JS at 50% scroll; ensure no transition */
+-  .portraitOrange {
++  /* JS reveals a centred bloom statically at 50% scroll; never the live filter */
++  .reveal {
++    filter: none;
+     transition: none;
+   }
+ }
+diff --git a/src/components/sections/About.tsx b/src/components/sections/About.tsx
+index 7b9cb5c..5509d99 100644
+--- a/src/components/sections/About.tsx
++++ b/src/components/sections/About.tsx
+@@ -1,15 +1,20 @@
+ "use client";
+ 
+ // src/components/sections/About.tsx
+-// The coach-turned-designer hook + the portrait crossfade signature + resume
+-// downloads. The crossfade reads as "the brand igniting": grayscale -> orange
+-// on hover AND focus. Under reduced motion there is no crossfade; the orange
+-// frame is revealed statically once the page passes 50% scroll (build guide §7).
++// FULL-BLEED coach-turned-designer band. The portrait fills the page width with
++// the face looking down into the copy, which is composed OVER a neutral scrim
++// (not side-by-side). grayscale rests on-canvas; orange is revealed organically
++// along the cursor — "the brand igniting" — so orange stays a signal contained
++// in this one band, never a resting wash (override §1).
+ //
+-// Copy here is resume-verified (build guide §2, §6.2). Decorative second image
+-// is aria-hidden; one combined alt describes the portrait once.
++// Reveal mechanics live in useIgniteReveal (CSS mask + turbulence + gsap.quickTo;
++// no WebGL). Under reduced motion there is no tracking: a centred orange bloom is
++// shown statically once the page passes 50% scroll (build guide §7).
++//
++// Copy is resume-verified (build guide §2, §6.2). The decorative orange frame is
++// aria-hidden; the grayscale base carries the one combined alt.
+ 
+-import { useRef, useCallback } from "react";
++import { useRef } from "react";
+ import {
+   gsap,
+   ScrollTrigger,
+@@ -18,6 +23,7 @@ import {
+   DUR,
+   prefersReducedMotion,
+ } from "@/lib/gsap";
++import { useIgniteReveal } from "@/lib/useIgniteReveal";
+ import styles from "./About.module.css";
+ 
+ const CAPABILITY_TAGS = [
+@@ -39,26 +45,19 @@ const EXPERIENCE = [
+ 
+ export function About() {
+   const sectionRef = useRef<HTMLElement>(null);
+-  const cardRef = useRef<HTMLDivElement>(null);
+   const orangeRef = useRef<HTMLImageElement>(null);
+   const leadRef = useRef<HTMLParagraphElement>(null);
+   const tagsRef = useRef<HTMLUListElement>(null);
+   const stripRef = useRef<HTMLUListElement>(null);
+ 
+-  /* ---- Crossfade: hover + focus both drive it (keyboard parity) -------- */
+-  const fade = useCallback((on: boolean) => {
+-    if (prefersReducedMotion() || !orangeRef.current) return;
+-    gsap.to(orangeRef.current, {
+-      autoAlpha: on ? 1 : 0,
+-      duration: DUR.transition,
+-      ease: EASE.expressive,
+-    });
+-  }, []);
++  /* Organic ignition reveal across the full band: cursor-trailing on a fine
++     pointer; a scroll-driven bloom on touch; static under reduced motion. */
++  useIgniteReveal(sectionRef, orangeRef);
+ 
+   useGSAP(
+     () => {
+       // Preload the orange frame the moment About scrolls into view so the
+-      // first hover is instant (it's lazy in markup until then).
++      // first reveal is instant (it's lazy in markup until then).
+       ScrollTrigger.create({
+         trigger: sectionRef.current,
+         start: "top 85%",
+@@ -69,13 +68,20 @@ export function About() {
+       });
+ 
+       if (prefersReducedMotion()) {
+-        // No crossfade. Reveal the orange frame statically at 50% scroll so the
+-        // "ignition" still reads without motion.
++        // No tracking. Reveal a centred orange bloom statically at 50% scroll so
++        // the "ignition" still reads without motion — a signal, not a full wash.
+         ScrollTrigger.create({
+           trigger: document.documentElement,
+           start: "50% center",
+           once: true,
+-          onEnter: () => gsap.set(orangeRef.current, { autoAlpha: 1 }),
++          onEnter: () => {
++            const w = sectionRef.current?.getBoundingClientRect().width ?? 1200;
++            gsap.set(orangeRef.current, {
++              "--mx": 50,
++              "--my": 50,
++              "--rx": w * 0.55,
++            });
++          },
+         });
+         return; // skip entrance animations entirely
+       }
+@@ -88,7 +94,7 @@ export function About() {
+         ease: EASE.expressive,
+         scrollTrigger: {
+           trigger: sectionRef.current,
+-          start: "top 78%",
++          start: "top 70%",
+           once: true,
+         },
+       });
+@@ -102,7 +108,7 @@ export function About() {
+           stagger: 0.06,
+           scrollTrigger: {
+             trigger: tagsRef.current,
+-            start: "top 82%",
++            start: "top 80%",
+             once: true,
+           },
+         });
+@@ -132,88 +138,104 @@ export function About() {
+       className={styles.section}
+       aria-labelledby="about-title"
+     >
+-      <div className={styles.grid}>
+-        {/* PORTRAIT — the quiet signature. data-speed < 1 => drifts slower. */}
+-        <div className={styles.portraitCol} data-speed="0.9">
+-          <div
+-            ref={cardRef}
+-            className={styles.portraitCard}
+-            tabIndex={0}
+-            aria-label="Edgar Bonilla G., UX/UI designer"
+-            onMouseEnter={() => fade(true)}
+-            onMouseLeave={() => fade(false)}
+-            onFocus={() => fade(true)}
+-            onBlur={() => fade(false)}
++      {/* FULL-BLEED PORTRAIT BAND — drifts slower than the page (parallax). */}
++      <div className={styles.band} data-speed="0.88">
++        <img
++          className={styles.base}
++          src="/assets/me-grayscale.png"
++          alt="Edgar Bonilla G., UX/UI designer"
++          width={1672}
++          height={941}
++          decoding="async"
++        />
++        <div className={styles.revealWrap}>
++          <img
++            ref={orangeRef}
++            className={styles.reveal}
++            src="/assets/me-orange.png"
++            alt=""
++            aria-hidden="true"
++            width={1672}
++            height={941}
++            loading="lazy"
++            decoding="async"
++          />
++        </div>
++        {/* organic, liquid reveal edge — toggled on by JS only while revealing */}
++        <svg className={styles.defs} aria-hidden="true" focusable="false">
++          <filter
++            id="aboutLiquid"
++            x="-15%"
++            y="-15%"
++            width="130%"
++            height="130%"
++            colorInterpolationFilters="sRGB"
+           >
+-            <img
+-              className={styles.portrait}
+-              src="/assets/me-grayscale.png"
+-              alt="Edgar Bonilla G., UX/UI designer"
+-              width={1672}
+-              height={941}
+-              decoding="async"
++            <feTurbulence
++              type="fractalNoise"
++              baseFrequency="0.009 0.013"
++              numOctaves={2}
++              seed={7}
++              result="noise"
+             />
+-            <img
+-              ref={orangeRef}
+-              className={styles.portraitOrange}
+-              src="/assets/me-orange.png"
+-              alt=""
+-              aria-hidden="true"
+-              width={1672}
+-              height={941}
+-              loading="lazy"
+-              decoding="async"
++            <feDisplacementMap
++              in="SourceGraphic"
++              in2="noise"
++              scale={26}
++              xChannelSelector="R"
++              yChannelSelector="G"
+             />
+-          </div>
+-        </div>
++          </filter>
++        </svg>
++        <div className={styles.scrim} />
++      </div>
+ 
+-        {/* COPY — data-speed > 1 => leads the image (foreground-faster depth). */}
+-        <div className={styles.copyCol} data-speed="1.1">
+-          <h2 id="about-title" className={styles.title}>
+-            Coach turned designer
+-          </h2>
+-
+-          <p ref={leadRef} className={styles.lead}>
+-            Twenty-plus years of frontline technical support paired with two
+-            decades of endurance-sport coaching — sprint to Ironman to ultra. I
+-            design for the constraints those worlds taught me: post-care states,
+-            low digital confidence, fatigue, and glare. Not a passenger in the
+-            process; every decision is researched, documented, and owned.
+-          </p>
+-
+-          <ul ref={tagsRef} className={styles.tags} aria-label="Capabilities">
+-            {CAPABILITY_TAGS.map((tag) => (
+-              <li key={tag} className={styles.tag}>
+-                {tag}
+-              </li>
+-            ))}
+-          </ul>
+-
+-          <div className={styles.resume}>
+-            <a
+-              className={styles.btnSecondary}
+-              href="/assets/edgar-bonilla-resume.pdf"
+-              download
+-            >
+-              <span className={styles.btnLabel}>Resume — EN</span>
+-            </a>
+-            <a
+-              className={styles.btnLink}
+-              href="/assets/edgar-bonilla-resume-es.pdf"
+-              download
+-            >
+-              CV — ES
+-            </a>
+-          </div>
+-
+-          <ul ref={stripRef} className={styles.strip} aria-label="Experience">
+-            {EXPERIENCE.map((item) => (
+-              <li key={item} className={styles.stripItem}>
+-                {item}
+-              </li>
+-            ))}
+-          </ul>
++      {/* OVERLAID CONTENT — single column over the scrim, full width. */}
++      <div className={styles.content}>
++        <h2 id="about-title" className={styles.title}>
++          Coach turned designer
++        </h2>
++
++        <p ref={leadRef} className={styles.lead}>
++          Twenty-plus years of frontline technical support paired with two
++          decades of endurance-sport coaching — sprint to Ironman to ultra. I
++          design for the constraints those worlds taught me: post-care states,
++          low digital confidence, fatigue, and glare. Not a passenger in the
++          process; every decision is researched, documented, and owned.
++        </p>
++
++        <ul ref={tagsRef} className={styles.tags} aria-label="Capabilities">
++          {CAPABILITY_TAGS.map((tag) => (
++            <li key={tag} className={styles.tag}>
++              {tag}
++            </li>
++          ))}
++        </ul>
++
++        <div className={styles.resume}>
++          <a
++            className={styles.btnSecondary}
++            href="/assets/edgar-bonilla-resume.pdf"
++            download
++          >
++            <span className={styles.btnLabel}>Resume — EN</span>
++          </a>
++          <a
++            className={styles.btnLink}
++            href="/assets/edgar-bonilla-resume-es.pdf"
++            download
++          >
++            CV — ES
++          </a>
+         </div>
++
++        <ul ref={stripRef} className={styles.strip} aria-label="Experience">
++          {EXPERIENCE.map((item) => (
++            <li key={item} className={styles.stripItem}>
++              {item}
++            </li>
++          ))}
++        </ul>
+       </div>
+     </section>
+   );
+diff --git a/src/components/sections/Intro.tsx b/src/components/sections/Intro.tsx
+index 58b88d4..4e60dc9 100644
+--- a/src/components/sections/Intro.tsx
++++ b/src/components/sections/Intro.tsx
+@@ -30,9 +30,10 @@ export function Intro() {
+           trigger: sectionRef.current,
+           start: "top 70%",
+           end: "+=40%", // fill completes across ~40vh of scroll
++          // No pin: pinning with pinSpacing:false bled this line down over the
++          // following sections (Hero/About). The fill still scrubs as the line
++          // passes through the viewport, and the seam no longer overlaps.
+           scrub: 0.6,
+-          pin: lineRef.current,
+-          pinSpacing: false,
+         },
+       });
+     },
+diff --git a/src/lib/useIgniteReveal.ts b/src/lib/useIgniteReveal.ts
+new file mode 100644
+index 0000000..0718eb7
+--- /dev/null
++++ b/src/lib/useIgniteReveal.ts
+@@ -0,0 +1,114 @@
++"use client";
++
++// Organic "ignition" reveal for the full-bleed About portrait.
++// grayscale = rest scene; orange = revealed scene ("the brand igniting").
++// A soft radial CSS mask on the orange layer trails the cursor via gsap.quickTo
++// (the lag is the liquid feel) and is given an organic edge by an SVG turbulence
++// displacement filter, toggled on only while a fine pointer reveals. No WebGL.
++//
++// Input modes:
++//   fine pointer  -> cursor-trailing organic reveal across the whole band
++//   touch/no-hover-> scroll-driven bloom as the band centres (no filter: keeps
++//                    low-end GPUs cheap)
++//   reduced motion-> no tracking; About sets a static centred bloom at 50% scroll
++//
++// Adapted from the dual-scene fluid X-ray reveal on mohamedshehata.net, polarity
++// inverted: the cursor adds warmth (orange) instead of stripping to bone, so
++// orange stays a signal contained inside this one band.
++
++import type { RefObject } from "react";
++import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
++
++const FILTER = "url(#aboutLiquid)";
++
++export function useIgniteReveal(
++  hostRef: RefObject<HTMLElement | null>,
++  layerRef: RefObject<HTMLElement | null>,
++) {
++  useGSAP(
++    () => {
++      const host = hostRef.current;
++      const layer = layerRef.current;
++      if (!host || !layer) return;
++      if (prefersReducedMotion()) return; // static reveal handled in About
++
++      const fine =
++        typeof window !== "undefined" &&
++        window.matchMedia("(hover: hover) and (pointer: fine)").matches;
++
++      // ---- Touch / no-hover: organic bloom as the band centres (cheap path) --
++      if (!fine) {
++        gsap.set(layer, { "--mx": 50, "--my": 50 });
++        const bloom = () => 0.5 * host.getBoundingClientRect().width;
++        gsap.fromTo(
++          layer,
++          { "--rx": 0 },
++          {
++            "--rx": bloom(),
++            ease: "none",
++            scrollTrigger: {
++              trigger: host,
++              start: "top 75%",
++              end: "center center",
++              scrub: 0.8,
++            },
++          },
++        );
++        return;
++      }
++
++      // ---- Fine pointer: organic disc trails the cursor across the band ------
++      const qx = gsap.quickTo(layer, "--mx", {
++        duration: 0.5,
++        ease: "expo.out",
++      });
++      const qy = gsap.quickTo(layer, "--my", {
++        duration: 0.5,
++        ease: "expo.out",
++      });
++      const baseR = () => 0.42 * host.getBoundingClientRect().width;
++
++      const heal = () =>
++        gsap.to(layer, {
++          "--rx": 0,
++          duration: 0.6, // slower cool-down than the ignite
++          ease: "power2.out",
++          onComplete: () => {
++            gsap.set(layer, { willChange: "auto" });
++            if (layer.parentElement)
++              gsap.set(layer.parentElement, { filter: "none" });
++          },
++        });
++
++      const onEnter = (e: PointerEvent) => {
++        const b = host.getBoundingClientRect();
++        gsap.set(layer, {
++          "--mx": ((e.clientX - b.left) / b.width) * 100,
++          "--my": ((e.clientY - b.top) / b.height) * 100,
++          willChange: "mask, -webkit-mask",
++        });
++        // organic edge on (wrapper) — only while revealing
++        if (layer.parentElement)
++          gsap.set(layer.parentElement, { filter: FILTER });
++        gsap.to(layer, { "--rx": baseR(), duration: 0.35, ease: "expo.out" });
++      };
++
++      const onMove = (e: PointerEvent) => {
++        const b = host.getBoundingClientRect();
++        qx(((e.clientX - b.left) / b.width) * 100);
++        qy(((e.clientY - b.top) / b.height) * 100);
++      };
++
++      host.addEventListener("pointerenter", onEnter);
++      host.addEventListener("pointermove", onMove);
++      host.addEventListener("pointerleave", heal);
++
++      return () => {
++        host.removeEventListener("pointerenter", onEnter);
++        host.removeEventListener("pointermove", onMove);
++        host.removeEventListener("pointerleave", heal);
++      };
++    },
++    { scope: hostRef },
++  );
++}
+-- 
+2.43.0
+

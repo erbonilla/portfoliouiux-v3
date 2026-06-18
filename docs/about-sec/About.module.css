@@ -1,0 +1,258 @@
+/* src/components/sections/About.module.css
+   FULL-BLEED portrait band. grayscale = rest (neutral, on-canvas); orange is
+   revealed organically along the cursor (signal, never a resting wash). All
+   text is composed OVER the band on a neutral scrim so contrast stays AA
+   regardless of the reveal. Semantic tokens only; raw values carry a QA note. */
+
+.section {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-block-size: clamp(
+    680px,
+    96svh,
+    1040px
+  ); /* QA exception: full-bleed band */
+  display: flex;
+  align-items: flex-end;
+  padding-block: var(--space-section-xl);
+  padding-inline: var(--space-inset-xl);
+  /* opaque charcoal — also covers any bleed from the pinned Intro line above */
+  background: var(--surface-bg-canvas);
+}
+
+/* ---- Full-bleed portrait band ------------------------------------------ */
+
+/* oversized so the parallax drift never exposes an edge */
+.band {
+  position: absolute;
+  inset: -8% 0;
+  z-index: 0;
+}
+
+.base,
+.reveal {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: center 16%; /* QA exception: frame the downward gaze near top */
+  display: block;
+}
+
+/* wrapper carries the turbulence filter (set by JS while revealing) so the
+   displacement warps the *masked edge*, not just the orange interior. */
+.revealWrap {
+  position: absolute;
+  inset: 0;
+}
+
+/* orange reveal: always painted, shown through a cursor-trailing radial mask
+   with an organic, turbulence-displaced edge (filter toggled on by JS only
+   while a fine pointer reveals). --rx:0 at rest => hidden => band rests gray. */
+.reveal {
+  --mx: 50;
+  --my: 50;
+  --rx: 0;
+  -webkit-mask-image: radial-gradient(
+    circle calc(var(--rx) * 1px) at calc(var(--mx) * 1%) calc(var(--my) * 1%),
+    #000 0,
+    #000 55%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    circle calc(var(--rx) * 1px) at calc(var(--mx) * 1%) calc(var(--my) * 1%),
+    #000 0,
+    #000 55%,
+    transparent 100%
+  );
+}
+
+/* SVG <filter> host — visually empty */
+.defs {
+  position: absolute;
+  inline-size: 0;
+  block-size: 0;
+  pointer-events: none;
+}
+
+/* neutral scrim keeps overlaid text readable over photo + reveal (AA) */
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    transparent 28%,
+    color-mix(in srgb, var(--color-neutral-950) 55%, transparent) 56%,
+    color-mix(in srgb, var(--color-neutral-950) 92%, transparent) 100%
+  );
+}
+
+/* ---- Overlaid content -------------------------------------------------- */
+
+.content {
+  position: relative;
+  z-index: 2;
+  inline-size: min(100%, 1120px); /* QA exception: content measure cap */
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-stack-lg);
+}
+
+.title {
+  font-family: var(--font-family-heading, var(--font-syne));
+  font-weight: 700;
+  font-size: var(--font-size-5xl);
+  line-height: var(--line-height-5xl);
+  letter-spacing: var(--letter-spacing-tighter);
+  text-transform: uppercase;
+  color: var(--text-default);
+  margin: 0;
+  max-inline-size: 18ch;
+}
+
+.lead {
+  font-family: var(--font-family-body, var(--font-inter));
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-lg);
+  color: var(
+    --text-default
+  ); /* near-white over the scrim for punch + contrast */
+  margin: 0;
+  max-inline-size: 60ch;
+}
+
+/* ---- Capability tags ---------------------------------------------------- */
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-inline-sm);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tag {
+  padding: var(--space-inset-2xs) var(--space-inset-sm);
+  font-family: var(--font-family-body, var(--font-inter));
+  font-size: var(--font-size-2xs);
+  font-weight: 500;
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
+  color: var(--text-muted);
+  background: color-mix(in srgb, var(--color-neutral-950) 55%, transparent);
+  border: var(--stroke-width-default) solid var(--border-default);
+  border-radius: var(--radius-pill);
+  backdrop-filter: blur(var(--blur-glass));
+}
+
+/* ---- Resume actions ----------------------------------------------------- */
+
+.resume {
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-lg);
+}
+
+.btnSecondary {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  color: var(--text-brand);
+  background: transparent;
+  border: var(--stroke-width-default) solid var(--border-brand);
+  border-radius: var(--radius-pill);
+  padding: var(--space-inset-md) var(--space-inset-xl);
+  font-family: var(--font-family-body, var(--font-inter));
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  letter-spacing: var(--letter-spacing-wider);
+  text-transform: uppercase;
+  transition:
+    color var(--duration-hover) var(--easing-expressive),
+    border-color var(--duration-hover) var(--easing-expressive);
+}
+.btnSecondary:hover {
+  color: var(--text-default);
+  border-color: var(--border-strong);
+}
+.btnLabel {
+  position: relative;
+}
+
+.btnLink {
+  text-decoration: none;
+  color: var(--text-muted);
+  font-family: var(--font-family-body, var(--font-inter));
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  letter-spacing: var(--letter-spacing-wider);
+  text-transform: uppercase;
+  transition: color var(--duration-hover) var(--easing-expressive);
+}
+.btnLink:hover {
+  color: var(--text-default);
+}
+
+.btnSecondary:focus-visible,
+.btnLink:focus-visible {
+  outline: var(--stroke-width-focus) solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* ---- Experience strip --------------------------------------------------- */
+
+.strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-inline-md);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-block-start: var(--stroke-width-default) solid var(--border-default);
+  padding-block-start: var(--space-stack-md);
+}
+
+.stripItem {
+  font-family: var(--font-family-body, var(--font-inter));
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
+  color: var(--text-subtle);
+}
+
+/* ---- Responsive --------------------------------------------------------- */
+
+@media (max-width: 768px) {
+  .section {
+    min-block-size: clamp(560px, 88svh, 820px);
+  }
+  .base,
+  .reveal {
+    object-position: center 12%;
+  }
+  .title {
+    font-size: var(--font-size-3xl);
+    line-height: var(--line-height-3xl);
+  }
+  .content {
+    gap: var(--space-stack-md);
+  }
+}
+
+/* ---- Reduced motion ----------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  /* JS reveals a centred bloom statically at 50% scroll; never the live filter */
+  .reveal {
+    filter: none;
+    transition: none;
+  }
+}

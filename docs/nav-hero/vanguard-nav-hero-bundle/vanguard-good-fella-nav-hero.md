@@ -9,20 +9,21 @@
 
 ## 0. Grounded facts (verified from the cloned repo, not assumed)
 
-| Fact | Value |
-|---|---|
-| Stack | `next@15.5.7`, `react@19.2.3`, `gsap@3.13`, `@gsap/react@2.1.2`; import alias `@/* → ./src/*` |
-| Theme wiring | `<html data-theme="dark">` set in `layout.tsx`; fonts Syne 700 + Inter 400/500 via `next/font` |
-| Tokens | `src/styles/tokens.css` already carries primitives + semantics + the **neutral‑canvas override** (`--surface-bg-canvas: #050505`, `--text-default: #FAFAFA`, `--text-brand: #FF4F18`) |
-| Existing nav | **None.** No header/nav component exists anywhere in `src/` |
-| Page order | `Loader → Intro → Hero → About → Mvp → Projects → Contact` (`src/app/page.tsx`); Hero holds the only `<h1>` |
-| Loader | Curtain at `z-index:500`; on complete calls `initMotion()` (parallax/scroll‑tint/seam) but **emits no event** other code can hook |
-| Hero today | Centered, type‑led, name‑as‑`h1`, char‑split entrance, CSS pointer‑tilt |
-| Button today | Single pill, brand‑filled (`--radius-pill`) — kept as‑is for other surfaces |
-| Portrait asset | `hero-me-left.png` — **1536×1024**, near‑grayscale with an orange accent on the sunglasses (reads as "the brand igniting") |
-| Image optimizer | `next.config.ts` is default (no `output: export`, not `unoptimized`) → `next/image` auto‑serves AVIF/WebP from the PNG |
+| Fact            | Value                                                                                                                                                                                 |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Stack           | `next@15.5.7`, `react@19.2.3`, `gsap@3.13`, `@gsap/react@2.1.2`; import alias `@/* → ./src/*`                                                                                         |
+| Theme wiring    | `<html data-theme="dark">` set in `layout.tsx`; fonts Syne 700 + Inter 400/500 via `next/font`                                                                                        |
+| Tokens          | `src/styles/tokens.css` already carries primitives + semantics + the **neutral‑canvas override** (`--surface-bg-canvas: #050505`, `--text-default: #FAFAFA`, `--text-brand: #FF4F18`) |
+| Existing nav    | **None.** No header/nav component exists anywhere in `src/`                                                                                                                           |
+| Page order      | `Loader → Intro → Hero → About → Mvp → Projects → Contact` (`src/app/page.tsx`); Hero holds the only `<h1>`                                                                           |
+| Loader          | Curtain at `z-index:500`; on complete calls `initMotion()` (parallax/scroll‑tint/seam) but **emits no event** other code can hook                                                     |
+| Hero today      | Centered, type‑led, name‑as‑`h1`, char‑split entrance, CSS pointer‑tilt                                                                                                               |
+| Button today    | Single pill, brand‑filled (`--radius-pill`) — kept as‑is for other surfaces                                                                                                           |
+| Portrait asset  | `hero-me-left.png` — **1536×1024**, near‑grayscale with an orange accent on the sunglasses (reads as "the brand igniting")                                                            |
+| Image optimizer | `next.config.ts` is default (no `output: export`, not `unoptimized`) → `next/image` auto‑serves AVIF/WebP from the PNG                                                                |
 
 ### Reference decomposition (`good-fella.com`, from the supplied DOM + screenshots)
+
 - **Nav (transparent, fixed):** blocky wordmark left · centered `MENU ☰` opening a full‑screen overlay · right cluster = orange square **LET'S WORK TOGETHER** + orange square **+**.
 - **Hero (left 7 / right 5):** large headline with a **double‑block wipe reveal** (`data-brand-rect` orange + `data-fg-rect` foreground rects scaling across the line) · 2‑line masked muted paragraph · primary orange **square** CTA with a plus that animates right→left on hover · a swap‑underline text link (**Tell us more**) · bottom‑left logo strip (`+ many more`) · right‑side portrait melting into the dark canvas.
 
@@ -30,20 +31,20 @@
 
 ## 1. Mapping: Good‑Fella visual → Vanguard token (no raw values)
 
-| Reference element | Vanguard token | Resolved (dark) |
-|---|---|---|
-| Charcoal page field | `--surface-bg-canvas` | `neutral/950` `#050505` |
-| Headline / wordmark / MENU text | `--text-default` | `neutral/50` `#FAFAFA` |
-| Muted paragraph, logo strip, eyebrow | `--text-muted` | `neutral/400` `#A3A3A3` |
-| Orange CTA fill (`bg-brand`) | `--surface-control-brand` | `brand/500` `#FF4F18` |
-| Text/glyph on orange (`text-black`) | `--text-on-brand` | `#000000` |
-| Sharp button corners | `--radius-control-md` | `2px` (tight; system principle #6) |
-| Pill micro‑rules (loader, dot) | `--radius-pill` | `9999px` |
-| Mono nav + button micro‑labels (`font-mono`) | `--font-family-code` *(new, = JetBrains Mono, sanctioned by system §11.1)* | JetBrains Mono |
-| Headline family/case | `--font-family-heading` + `text-transform:uppercase` | **Syne 700 UPPERCASE** (brand, not Good‑Fella's grotesk) |
-| `ease-power4-in-out` | `--ease-power4-in-out` *(new primitive)* / `EASE.power4InOut` | `cubic-bezier(.76,0,.24,1)` / `"power4.inOut"` |
-| Focus ring | `--border-focus` (global) / `--border-focus-on-brand` *(new, on orange)* | `brand/500` / `#000000` |
-| Header / overlay stacking | `--z-header` `200`, `--z-menu` `600` *(new)* | system §12.3 scale |
+| Reference element                            | Vanguard token                                                             | Resolved (dark)                                          |
+| -------------------------------------------- | -------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Charcoal page field                          | `--surface-bg-canvas`                                                      | `neutral/950` `#050505`                                  |
+| Headline / wordmark / MENU text              | `--text-default`                                                           | `neutral/50` `#FAFAFA`                                   |
+| Muted paragraph, logo strip, eyebrow         | `--text-muted`                                                             | `neutral/400` `#A3A3A3`                                  |
+| Orange CTA fill (`bg-brand`)                 | `--surface-control-brand`                                                  | `brand/500` `#FF4F18`                                    |
+| Text/glyph on orange (`text-black`)          | `--text-on-brand`                                                          | `#000000`                                                |
+| Sharp button corners                         | `--radius-control-md`                                                      | `2px` (tight; system principle #6)                       |
+| Pill micro‑rules (loader, dot)               | `--radius-pill`                                                            | `9999px`                                                 |
+| Mono nav + button micro‑labels (`font-mono`) | `--font-family-code` _(new, = JetBrains Mono, sanctioned by system §11.1)_ | JetBrains Mono                                           |
+| Headline family/case                         | `--font-family-heading` + `text-transform:uppercase`                       | **Syne 700 UPPERCASE** (brand, not Good‑Fella's grotesk) |
+| `ease-power4-in-out`                         | `--ease-power4-in-out` _(new primitive)_ / `EASE.power4InOut`              | `cubic-bezier(.76,0,.24,1)` / `"power4.inOut"`           |
+| Focus ring                                   | `--border-focus` (global) / `--border-focus-on-brand` _(new, on orange)_   | `brand/500` / `#000000`                                  |
+| Header / overlay stacking                    | `--z-header` `200`, `--z-menu` `600` _(new)_                               | system §12.3 scale                                       |
 
 **Contrast (override §4, all AA+):** `#FAFAFA`/`#A3A3A3`/`#FF4F18` on `#050505` = 19.4 / 8.08 / 6.20 ∶1; `#000` on `#FF4F18` = 6.38∶1.
 
@@ -51,13 +52,13 @@
 
 ## 2. Deviations from the locked docs — intentional, scoped, reversible
 
-| # | Deviation | Why | Reversal |
-|---|---|---|---|
-| D1 | **Portrait in the Hero** (build‑guide §6.1 says hero is type‑led, no photography) | The Good‑Fella brief *is* a portrait‑right hero; `hero-me-left.png` was supplied for exactly this and already carries the orange accent | Drop the right column; Hero falls back to type‑only |
-| D2 | **Square** CTAs instead of the existing **pill** Button | Good‑Fella is square; system principle #6 ("default sharp, 0–2px; pill reserved for selected controls") favors square here | Swap `--radius-control-md` → `--radius-pill` in the new CSS |
-| D3 | New **mono** family for nav/button micro‑labels | Matches Good‑Fella's mono; the system already *names* JetBrains Mono (§11.1) — this only wires it | Repoint labels to `--font-family-body` |
-| D4 | **Hero moved first** (`Loader → Hero → Intro → …`) | A Good‑Fella landing puts the hero in the first viewport; the reveal must coincide with the curtain lift | Keep original order + switch Hero's trigger to `ScrollTrigger` (one‑line, noted in §5.10) |
-| D5 | Headline stays **Syne UPPERCASE name**, not a Good‑Fella tagline | Recruiter 0–5s scan (build‑guide §3) needs identity first; resume positioning moves to the eyebrow + lead | Change `SITE.hero.headline` copy |
+| #   | Deviation                                                                         | Why                                                                                                                                     | Reversal                                                                                  |
+| --- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| D1  | **Portrait in the Hero** (build‑guide §6.1 says hero is type‑led, no photography) | The Good‑Fella brief _is_ a portrait‑right hero; `hero-me-left.png` was supplied for exactly this and already carries the orange accent | Drop the right column; Hero falls back to type‑only                                       |
+| D2  | **Square** CTAs instead of the existing **pill** Button                           | Good‑Fella is square; system principle #6 ("default sharp, 0–2px; pill reserved for selected controls") favors square here              | Swap `--radius-control-md` → `--radius-pill` in the new CSS                               |
+| D3  | New **mono** family for nav/button micro‑labels                                   | Matches Good‑Fella's mono; the system already _names_ JetBrains Mono (§11.1) — this only wires it                                       | Repoint labels to `--font-family-body`                                                    |
+| D4  | **Hero moved first** (`Loader → Hero → Intro → …`)                                | A Good‑Fella landing puts the hero in the first viewport; the reveal must coincide with the curtain lift                                | Keep original order + switch Hero's trigger to `ScrollTrigger` (one‑line, noted in §5.10) |
+| D5  | Headline stays **Syne UPPERCASE name**, not a Good‑Fella tagline                  | Recruiter 0–5s scan (build‑guide §3) needs identity first; resume positioning moves to the eyebrow + lead                               | Change `SITE.hero.headline` copy                                                          |
 
 Everything else (orange = signal, charcoal canvas, 4px rhythm, reduced‑motion contract, single `h1`) is **preserved**.
 
@@ -106,24 +107,32 @@ EDIT  About.tsx / Projects.tsx / Contact.tsx       add id="about|projects|contac
 Insert the mono family inside the existing **`--- primitives: typography ---`** group:
 
 ```css
-  /* code/mono family (system §11.1) — completes the family; powers nav + button micro-labels */
-  --font-family-code: var(--font-jetbrains-mono), ui-monospace, "SFMono-Regular", monospace;
+/* code/mono family (system §11.1) — completes the family; powers nav + button micro-labels */
+--font-family-code:
+  var(--font-jetbrains-mono), ui-monospace, "SFMono-Regular", monospace;
 ```
 
 Add inside the existing **`--- primitives: motion ---`** group:
 
 ```css
-  --ease-power4-in-out: cubic-bezier(0.76, 0, 0.24, 1); /* Good-Fella's ease-power4-in-out */
+--ease-power4-in-out: cubic-bezier(
+  0.76,
+  0,
+  0.24,
+  1
+); /* Good-Fella's ease-power4-in-out */
 ```
 
 Add a new semantic block at the end of the `:root { … }` rule (before the closing brace):
 
 ```css
-  /* ---- semantic: chrome (stacking + nav height) ---- */
-  --z-header: 200;          /* system §12.3 sticky */
-  --z-menu: 600;            /* system §12.3 popover/modal — above header + content */
-  --nav-height: var(--size-14); /* 56px */
-  --border-focus-on-brand: var(--color-black); /* visible focus ON orange (6.38:1) */
+/* ---- semantic: chrome (stacking + nav height) ---- */
+--z-header: 200; /* system §12.3 sticky */
+--z-menu: 600; /* system §12.3 popover/modal — above header + content */
+--nav-height: var(--size-14); /* 56px */
+--border-focus-on-brand: var(
+  --color-black
+); /* visible focus ON orange (6.38:1) */
 ```
 
 No dark‑mode edits required — `SiteHeader`, `MenuOverlay`, and `Hero` consume semantics that already flip in `[data-theme="dark"]`.
@@ -270,8 +279,19 @@ import styles from "./ActionButton.module.css";
 
 function Plus() {
   return (
-    <svg viewBox="0 0 12 12" width="12" height="12" fill="none" aria-hidden="true">
-      <path d="M6 1v10M1 6h10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square" />
+    <svg
+      viewBox="0 0 12 12"
+      width="12"
+      height="12"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M6 1v10M1 6h10"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="square"
+      />
     </svg>
   );
 }
@@ -424,8 +444,19 @@ export function IconSquareButton({ label, className, ...props }: Props) {
       className={[styles.button, className].filter(Boolean).join(" ")}
       {...props}
     >
-      <svg viewBox="0 0 12 12" width="12" height="12" fill="none" aria-hidden="true">
-        <path d="M6 1v10M1 6h10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square" />
+      <svg
+        viewBox="0 0 12 12"
+        width="12"
+        height="12"
+        fill="none"
+        aria-hidden="true"
+      >
+        <path
+          d="M6 1v10M1 6h10"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="square"
+        />
       </svg>
     </button>
   );
@@ -470,7 +501,10 @@ type Props = AnchorHTMLAttributes<HTMLAnchorElement> & { children: ReactNode };
 
 export function UnderlineLink({ children, className, ...props }: Props) {
   return (
-    <a className={[styles.link, className].filter(Boolean).join(" ")} {...props}>
+    <a
+      className={[styles.link, className].filter(Boolean).join(" ")}
+      {...props}
+    >
       <span className={styles.text}>{children}</span>
       <span className={styles.rule} aria-hidden="true">
         <span className={styles.out} />
@@ -551,7 +585,11 @@ export function SiteHeader() {
     <>
       <header className={styles.header}>
         <div className={styles.bar}>
-          <a href="#hero" className={styles.wordmark} aria-label={`${SITE.wordmark} home`}>
+          <a
+            href="#hero"
+            className={styles.wordmark}
+            aria-label={`${SITE.wordmark} home`}
+          >
             {SITE.wordmark}
           </a>
 
@@ -722,8 +760,19 @@ export function MenuOverlay({ open, onClose }: Props) {
         <span className={styles.wordmark}>{SITE.wordmark}</span>
         <button type="button" className={styles.close} onClick={onClose}>
           <span>Close</span>
-          <svg viewBox="0 0 12 12" width="12" height="12" fill="none" aria-hidden="true">
-            <path d="M1 1l10 10M11 1L1 11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square" />
+          <svg
+            viewBox="0 0 12 12"
+            width="12"
+            height="12"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M1 1l10 10M11 1L1 11"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="square"
+            />
           </svg>
         </button>
       </div>
@@ -749,7 +798,11 @@ export function MenuOverlay({ open, onClose }: Props) {
         <div className={styles.contact}>
           <p className={styles.contactLabel}>Contact</p>
           <a href={`mailto:${SITE.social.email}`}>{SITE.social.email}</a>
-          <a href={SITE.social.linkedin} target="_blank" rel="noopener noreferrer">
+          <a
+            href={SITE.social.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             LinkedIn
           </a>
           <a href={SITE.social.resumeEn} download>
@@ -758,7 +811,9 @@ export function MenuOverlay({ open, onClose }: Props) {
           <a href={SITE.social.resumeEs} download>
             CV — ES
           </a>
-          <p className={styles.avail}>Remote-ready · Costa Rica (GMT-6) · ES/EN</p>
+          <p className={styles.avail}>
+            Remote-ready · Costa Rica (GMT-6) · ES/EN
+          </p>
         </div>
       </div>
     </div>
@@ -934,7 +989,17 @@ export function Hero() {
   useGSAP(
     () => {
       const finalState = () => {
-        gsap.set([nameRef.current, eyebrowRef.current, leadRef.current, ctaRef.current, stripRef.current, portraitRef.current], { autoAlpha: 1, clearProps: "transform" });
+        gsap.set(
+          [
+            nameRef.current,
+            eyebrowRef.current,
+            leadRef.current,
+            ctaRef.current,
+            stripRef.current,
+            portraitRef.current,
+          ],
+          { autoAlpha: 1, clearProps: "transform" },
+        );
         gsap.set([brandRectRef.current, fgRectRef.current], { autoAlpha: 0 });
       };
 
@@ -952,32 +1017,81 @@ export function Hero() {
       let tl: gsap.core.Timeline | null = null;
       const play = () => {
         tl = gsap.timeline();
-        tl.set([eyebrowRef.current, leadRef.current, ctaRef.current, stripRef.current], { autoAlpha: 0 })
+        tl.set(
+          [
+            eyebrowRef.current,
+            leadRef.current,
+            ctaRef.current,
+            stripRef.current,
+          ],
+          { autoAlpha: 0 },
+        )
           .set(nameRef.current, { autoAlpha: 0 })
           // 1) orange block sweeps across the name (origin right)
-          .fromTo(brandRectRef.current,
+          .fromTo(
+            brandRectRef.current,
             { scaleX: 0, transformOrigin: "right center", autoAlpha: 1 },
-            { scaleX: 1, duration: 0.5, ease: EASE.power4InOut })
+            { scaleX: 1, duration: 0.5, ease: EASE.power4InOut },
+          )
           // 2) foreground block follows
-          .fromTo(fgRectRef.current,
+          .fromTo(
+            fgRectRef.current,
             { scaleX: 0, transformOrigin: "right center", autoAlpha: 1 },
-            { scaleX: 1, duration: 0.5, ease: EASE.power4InOut }, "-=0.32")
+            { scaleX: 1, duration: 0.5, ease: EASE.power4InOut },
+            "-=0.32",
+          )
           // 3) reveal the name underneath the cover
           .set(nameRef.current, { autoAlpha: 1 })
           // 4) wipe both blocks away (origin left) -> text exposed
-          .to([fgRectRef.current, brandRectRef.current],
-            { scaleX: 0, transformOrigin: "left center", duration: 0.5, ease: EASE.power4InOut, stagger: 0.08 })
+          .to([fgRectRef.current, brandRectRef.current], {
+            scaleX: 0,
+            transformOrigin: "left center",
+            duration: 0.5,
+            ease: EASE.power4InOut,
+            stagger: 0.08,
+          })
           .set([fgRectRef.current, brandRectRef.current], { autoAlpha: 0 })
           // 5) supporting content
-          .from(eyebrowRef.current, { yPercent: 40, autoAlpha: 0, duration: 0.5, ease: EASE.expressive }, "<")
+          .from(
+            eyebrowRef.current,
+            {
+              yPercent: 40,
+              autoAlpha: 0,
+              duration: 0.5,
+              ease: EASE.expressive,
+            },
+            "<",
+          )
           .to(eyebrowRef.current, { autoAlpha: 1, duration: 0 }, "<")
-          .from(leadSplit.lines, { yPercent: 110, autoAlpha: 0, stagger: 0.08, duration: 0.6, ease: EASE.expressive }, "-=0.2")
+          .from(
+            leadSplit.lines,
+            {
+              yPercent: 110,
+              autoAlpha: 0,
+              stagger: 0.08,
+              duration: 0.6,
+              ease: EASE.expressive,
+            },
+            "-=0.2",
+          )
           .to(leadRef.current, { autoAlpha: 1, duration: 0 }, "<")
-          .from(ctaRef.current, { y: 16, autoAlpha: 0, duration: 0.5, ease: EASE.expressive }, "-=0.3")
+          .from(
+            ctaRef.current,
+            { y: 16, autoAlpha: 0, duration: 0.5, ease: EASE.expressive },
+            "-=0.3",
+          )
           .to(ctaRef.current, { autoAlpha: 1, duration: 0 }, "<")
-          .from(stripRef.current, { autoAlpha: 0, duration: 0.5, ease: EASE.expressive }, "-=0.2")
+          .from(
+            stripRef.current,
+            { autoAlpha: 0, duration: 0.5, ease: EASE.expressive },
+            "-=0.2",
+          )
           .to(stripRef.current, { autoAlpha: 1, duration: 0 }, "<")
-          .from(portraitRef.current, { autoAlpha: 0, scale: 1.04, duration: 0.8, ease: EASE.expressive }, "<0.1");
+          .from(
+            portraitRef.current,
+            { autoAlpha: 0, scale: 1.04, duration: 0.8, ease: EASE.expressive },
+            "<0.1",
+          );
       };
 
       // Coordinate with the Loader curtain (§5.11). If it already lifted, play now.
@@ -1015,7 +1129,12 @@ export function Hero() {
   };
 
   return (
-    <section ref={sectionRef} id="hero" className={styles.section} aria-label="Introduction">
+    <section
+      ref={sectionRef}
+      id="hero"
+      className={styles.section}
+      aria-label="Introduction"
+    >
       <div className={styles.grid}>
         <div className={styles.col}>
           <p ref={eyebrowRef} className={styles.eyebrow}>
@@ -1027,8 +1146,16 @@ export function Hero() {
               <span ref={nameRef} className={styles.name} aria-hidden="true">
                 {SITE.hero.headline}
               </span>
-              <span ref={brandRectRef} className={styles.brandRect} aria-hidden="true" />
-              <span ref={fgRectRef} className={styles.fgRect} aria-hidden="true" />
+              <span
+                ref={brandRectRef}
+                className={styles.brandRect}
+                aria-hidden="true"
+              />
+              <span
+                ref={fgRectRef}
+                className={styles.fgRect}
+                aria-hidden="true"
+              />
             </span>
           </h1>
 
@@ -1082,9 +1209,15 @@ export default Hero;
 ```
 
 > **Keep the original page order instead?** Replace the `vanguard:loaded` block with a ScrollTrigger so the reveal fires when the Hero scrolls into view:
+>
 > ```ts
 > // import ScrollTrigger from "@/lib/gsap"
-> ScrollTrigger.create({ trigger: sectionRef.current, start: "top 80%", once: true, onEnter: play });
+> ScrollTrigger.create({
+>   trigger: sectionRef.current,
+>   start: "top 80%",
+>   once: true,
+>   onEnter: play,
+> });
 > ```
 
 ```css
@@ -1235,7 +1368,8 @@ export default Hero;
   position: relative;
   justify-self: end;
   inline-size: 100%;
-  transform: perspective(1000px) rotateX(var(--ry, 0deg)) rotateY(var(--rx, 0deg));
+  transform: perspective(1000px) rotateX(var(--ry, 0deg))
+    rotateY(var(--rx, 0deg));
   transform-style: preserve-3d;
   transition: transform var(--duration-transition) var(--easing-expressive);
   will-change: transform;
@@ -1332,7 +1466,7 @@ export default function Page() {
       <Loader />
       <div id="seam-overlay" aria-hidden="true" />
       <main id="main">
-        <Hero />   {/* now the landing; holds the only <h1>, id="hero" */}
+        <Hero /> {/* now the landing; holds the only <h1>, id="hero" */}
         <Intro />
         <About />
         <Mvp />
@@ -1392,19 +1526,19 @@ pnpm dev              # http://localhost:3000
 
 Manual QA (Chrome DevTools):
 
-| Check | Pass bar |
-|---|---|
-| Header renders fixed, transparent over the hero; wordmark/MENU/CTA+`+` aligned (3‑col) | ✓ |
-| MENU and `+` open the overlay; large nav list; Esc + Close + link click all close; focus returns to trigger | ✓ |
-| Tab is trapped inside the open overlay | ✓ |
-| Hero name plays the orange→foreground **block wipe** as the loader lifts; eyebrow/lead/CTAs/strip/portrait follow | ✓ |
-| Primary CTA: plus animates **right→left** on hover/focus; `+` square rotates; "About me" underline swaps | ✓ |
-| Portrait melts into `#050505` on its left/bottom edges; orange sunglasses accent reads | ✓ |
-| `prefers-reduced-motion`: everything renders final‑state instantly; no wipe, no tilt, no scroll lock | ✓ |
-| Computed `<body>` `--surface-bg-canvas` = `#050505`; no raw hex in the new component CSS (semantics only) | ✓ |
-| Contrast: white/muted/orange on `#050505` ≥ AA; black on orange ≥ AA | ✓ |
-| Nav anchors scroll to About/Work/Contact, clearing the 56px header | ✓ |
-| Lighthouse on the landing ≥ 95 perf / 100 a11y | ✓ |
+| Check                                                                                                             | Pass bar |
+| ----------------------------------------------------------------------------------------------------------------- | -------- |
+| Header renders fixed, transparent over the hero; wordmark/MENU/CTA+`+` aligned (3‑col)                            | ✓        |
+| MENU and `+` open the overlay; large nav list; Esc + Close + link click all close; focus returns to trigger       | ✓        |
+| Tab is trapped inside the open overlay                                                                            | ✓        |
+| Hero name plays the orange→foreground **block wipe** as the loader lifts; eyebrow/lead/CTAs/strip/portrait follow | ✓        |
+| Primary CTA: plus animates **right→left** on hover/focus; `+` square rotates; "About me" underline swaps          | ✓        |
+| Portrait melts into `#050505` on its left/bottom edges; orange sunglasses accent reads                            | ✓        |
+| `prefers-reduced-motion`: everything renders final‑state instantly; no wipe, no tilt, no scroll lock              | ✓        |
+| Computed `<body>` `--surface-bg-canvas` = `#050505`; no raw hex in the new component CSS (semantics only)         | ✓        |
+| Contrast: white/muted/orange on `#050505` ≥ AA; black on orange ≥ AA                                              | ✓        |
+| Nav anchors scroll to About/Work/Contact, clearing the 56px header                                                | ✓        |
+| Lighthouse on the landing ≥ 95 perf / 100 a11y                                                                    | ✓        |
 
 ## 9. Rollback (each independent)
 
@@ -1417,4 +1551,5 @@ Manual QA (Chrome DevTools):
 ---
 
 ### Consistency confirmation
+
 All new color, type, spacing, radius, motion, and z‑index values resolve to **existing or system‑sanctioned Vanguard tokens** (the only additions — `--font-family-code`, `--ease-power4-in-out`, `--border-focus-on-brand`, `--z-*`, `--nav-height` — are named/derived in the source design system, not invented). Orange remains signal‑only; canvas remains charcoal; the single‑`h1`, 4px‑rhythm, and reduced‑motion contracts hold. Nav, Hero, primary/secondary buttons, the `+` control, and the menu overlay are all covered.

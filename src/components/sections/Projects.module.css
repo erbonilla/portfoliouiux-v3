@@ -83,7 +83,8 @@
   );
 
   /* CSS 3D tilt — driven by --rx/--ry from the pointer handler */
-  transform: perspective(900px) rotateX(var(--ry, 0deg)) rotateY(var(--rx, 0deg));
+  transform: perspective(900px) rotateX(var(--ry, 0deg))
+    rotateY(var(--rx, 0deg));
   transform-style: preserve-3d;
   transition: transform var(--duration-transition) var(--easing-expressive);
   will-change: transform;
@@ -201,7 +202,8 @@
   font-weight: 500;
   letter-spacing: var(--letter-spacing-wider);
   text-transform: uppercase;
-  transition: color var(--duration-hover) var(--easing-expressive),
+  transition:
+    color var(--duration-hover) var(--easing-expressive),
     border-color var(--duration-hover) var(--easing-expressive);
 }
 .btnSecondary:hover {

@@ -70,3 +70,24 @@ main > section {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ---- Ignition-reveal custom properties (About portrait) ----------------- */
+/* Typed so focus-state transitions interpolate and the compositor gets a hint.
+   inherits:false → they live on the orange layer itself (set imperatively by
+   useIgniteReveal), not inherited from the card. --rx is a px radius carried as
+   a unitless number (CSS forbids % radii on `circle`). */
+@property --mx {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 50;
+}
+@property --my {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 50;
+}
+@property --rx {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}

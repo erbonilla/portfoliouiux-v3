@@ -39,6 +39,91 @@ export interface Project {
   notifyMailto?: string; // WIP only
 }
 
+export interface AboutContent {
+  portrait: {
+    grayscaleSrc: string;
+    orangeSrc: string;
+    alt: string;
+    width: number;
+    height: number;
+  };
+  eyebrow: string;
+  title: string;
+  body: string[][];
+  capabilityTags: string[];
+  resumeLinks: ProjectButton[];
+  location: string;
+  experience: string[];
+  credential: {
+    eyebrow: string;
+    title: string;
+    meta: string;
+  };
+}
+
+export const ABOUT: AboutContent = {
+  portrait: {
+    grayscaleSrc: "/assets/me-grayscale.png",
+    orangeSrc: "/assets/me-orange.png",
+    alt: "Edgar Bonilla G., UX/UI designer",
+    width: 1672,
+    height: 941,
+  },
+  eyebrow: "About",
+  title: "The coach who became a designer.",
+  body: [
+    [
+      "Twenty-plus years on the frontline of technical support — ",
+      "HP",
+      ", ",
+      "Amazon",
+      ", ",
+      "Kyndryl",
+      " — running parallel with two decades coaching endurance athletes as founder of ",
+      "Oxygeno\u00a0Coaching",
+      ".",
+    ],
+    [
+      "Both worlds taught the same lesson: people use products under pressure — post-care states, low digital confidence, fatigue, and glare. I design for those constraints, end to end, and every decision is researched, documented, and owned.",
+    ],
+  ],
+  capabilityTags: [
+    "Research synthesis",
+    "IA",
+    "Design systems & tokens",
+    "WCAG 2.2 AA",
+    "Usability testing",
+    "Bilingual ES/EN product design",
+    "AI-assisted workflow, decisions owned",
+  ],
+  resumeLinks: [
+    {
+      label: "Resume — EN",
+      href: "/assets/edgar-bonilla-resume.pdf",
+      variant: "secondary",
+      download: true,
+    },
+    {
+      label: "CV — ES",
+      href: "/assets/edgar-bonilla-resume-es.pdf",
+      variant: "link",
+      download: true,
+    },
+  ],
+  location: "Currently based in Zarcero, Alajuela, Costa Rica · Remote-ready",
+  experience: [
+    "Kyndryl 2021–now",
+    "Amazon 2020–21",
+    "HP 2005–13",
+    "Oxygeno Coaching founder 2015–20",
+  ],
+  credential: {
+    eyebrow: "Founder & Head Coach",
+    title: "Oxygeno Coaching · 2015–2020",
+    meta: "Endurance athletes from sprint to Ironman to ultra",
+  },
+};
+
 export const PROJECTS: Project[] = [
   {
     id: "osteoplus",

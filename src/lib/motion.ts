@@ -43,19 +43,21 @@ export function initSectionCrossfade() {
   if (prefersReducedMotion()) return;
   const overlay = document.getElementById("seam-overlay");
   if (!overlay) return;
-  gsap.utils.toArray<HTMLElement>("main > section").forEach((section: HTMLElement) => {
-    gsap
-      .timeline({
-        scrollTrigger: {
-          trigger: section,
-          start: "bottom 60%",
-          end: "bottom 20%",
-          scrub: true,
-        },
-      })
-      .to(overlay, { autoAlpha: 0.4, ease: "none" })
-      .to(overlay, { autoAlpha: 0, ease: "none" });
-  });
+  gsap.utils
+    .toArray<HTMLElement>("main > section")
+    .forEach((section: HTMLElement) => {
+      gsap
+        .timeline({
+          scrollTrigger: {
+            trigger: section,
+            start: "bottom 60%",
+            end: "bottom 20%",
+            scrub: true,
+          },
+        })
+        .to(overlay, { autoAlpha: 0.4, ease: "none" })
+        .to(overlay, { autoAlpha: 0, ease: "none" });
+    });
 }
 
 /** Fire all global drivers exactly once. Safe to call from Loader.onComplete. */

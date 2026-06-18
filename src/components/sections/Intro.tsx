@@ -3,8 +3,9 @@
 // src/components/sections/Intro.tsx
 // One-line statement bridge between the curtain and the Hero. The brief's
 // fill animation lives here: a single editorial line whose text fills
-// left→right tied to a short scroll scrub (recipe §3.2). The line pins briefly
-// so the fill reads. Under reduced motion the line is fully filled, no pin.
+// left→right tied to a short scroll scrub (recipe §3.2). The line is not pinned:
+// pinSpacing:false caused it to bleed over Hero/About in the full-bleed layout.
+// Under reduced motion the line is fully filled.
 
 import { useRef } from "react";
 import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
@@ -31,8 +32,6 @@ export function Intro() {
           start: "top 70%",
           end: "+=40%", // fill completes across ~40vh of scroll
           scrub: 0.6,
-          pin: lineRef.current,
-          pinSpacing: false,
         },
       });
     },

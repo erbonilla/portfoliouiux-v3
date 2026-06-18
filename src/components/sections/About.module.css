@@ -1,93 +1,107 @@
-/* src/styles/About.module.css
-   Semantic tokens only (design system §39). Orange appears as signal: resume
-   button border, the portrait's igniting frame, focus ring. Canvas stays #050505. */
+/* src/components/sections/About.module.css
+   Full-bleed portrait first, content below. Grayscale is the resting photo;
+   orange is revealed as an organic signal inside the portrait band only. */
 
 .section {
-  padding-block: var(--space-section-xl);
-  padding-inline: var(--space-inset-xl);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-block: 0 var(--space-section-xl);
   background: var(--surface-bg-canvas);
 }
 
-.grid {
-  display: grid;
-  grid-template-columns: 5fr 7fr;
-  align-items: center;
-  gap: var(--space-section-md);
-  max-inline-size: 1200px;
-  margin-inline: auto;
-}
-
-/* ---- Portrait: glass card with two stacked, pixel-aligned frames -------- */
-
-.portraitCol {
-  min-inline-size: 0;
-}
-
-.portraitCard {
+.band {
   position: relative;
-  aspect-ratio: 1672 / 941;
+  z-index: 0;
   overflow: hidden;
-  border: var(--stroke-width-default) solid var(--border-default);
-  border-radius: var(--radius-surface-md);
-  background: var(--surface-bg-default);
-  box-shadow: var(--elevation-shadow-lg);
-  backdrop-filter: blur(var(--blur-glass));
-  cursor: pointer;
+  inline-size: 100%;
+  block-size: clamp(
+    520px,
+    52vw,
+    1080px
+  ); /* QA exception: width-driven portrait crop for wide screens */
+  background: var(--surface-bg-canvas);
 }
 
-.portrait,
-.portraitOrange {
+.base,
+.reveal {
   position: absolute;
   inset: 0;
+  display: block;
   inline-size: 100%;
   block-size: 100%;
   object-fit: cover;
-  display: block;
+  object-position: center 18%; /* QA exception: frames face like the reference */
 }
 
-/* orange frame sits on top, hidden until hover/focus crossfades it in */
-.portraitOrange {
-  opacity: 0;
-  visibility: hidden; /* autoAlpha toggles both */
+.revealWrap {
+  position: absolute;
+  inset: 0;
 }
 
-.portraitCard:focus-visible {
-  outline: var(--stroke-width-focus) solid var(--border-focus);
-  outline-offset: 2px;
+.reveal {
+  --mx: 50;
+  --my: 50;
+  --rx: 0;
+  -webkit-mask-image: radial-gradient(
+    circle calc(var(--rx) * 1px) at calc(var(--mx) * 1%) calc(var(--my) * 1%),
+    #000 0,
+    #000 55%,
+    transparent 100%
+  ); /* QA exception: mask syntax requires literal stops */
+  mask-image: radial-gradient(
+    circle calc(var(--rx) * 1px) at calc(var(--mx) * 1%) calc(var(--my) * 1%),
+    #000 0,
+    #000 55%,
+    transparent 100%
+  ); /* QA exception: mask syntax requires literal stops */
 }
 
-/* ---- Copy column -------------------------------------------------------- */
+.defs {
+  position: absolute;
+  inline-size: 0;
+  block-size: 0;
+  pointer-events: none;
+}
 
-.copyCol {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-stack-lg);
-  min-inline-size: 0;
+.content {
+  position: relative;
+  z-index: 1;
+  inline-size: min(100%, 1120px); /* QA exception: content measure cap */
+  margin-inline: auto;
+  padding-block-start: var(--space-section-md);
+  padding-inline: var(--space-inset-xl);
+  display: grid;
+  grid-template-columns: minmax(0, 0.72fr) minmax(280px, 0.28fr);
+  column-gap: var(--space-section-md);
+  row-gap: var(--space-stack-lg);
+  background: var(--surface-bg-canvas);
 }
 
 .title {
+  margin: 0;
+  max-inline-size: 18ch; /* QA exception: keeps the display heading composed */
   font-family: var(--font-family-heading, var(--font-syne));
+  font-size: var(--font-size-5xl);
   font-weight: 700;
-  font-size: var(--font-size-4xl);
-  line-height: var(--line-height-4xl);
+  line-height: var(--line-height-5xl);
   letter-spacing: var(--letter-spacing-tighter);
   text-transform: uppercase;
   color: var(--text-default);
-  margin: 0;
 }
 
 .lead {
+  grid-column: 1;
+  margin: 0;
+  max-inline-size: 64ch; /* QA exception: readable measure for long About copy */
   font-family: var(--font-family-body, var(--font-inter));
   font-size: var(--font-size-lg);
   line-height: var(--line-height-lg);
   color: var(--text-muted);
-  margin: 0;
-  max-inline-size: 56ch;
 }
 
-/* ---- Capability tags ---------------------------------------------------- */
-
 .tags {
+  grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-inline-sm);
@@ -109,9 +123,11 @@
   border-radius: var(--radius-pill);
 }
 
-/* ---- Resume actions ----------------------------------------------------- */
-
 .resume {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: end;
+  justify-self: end;
   display: flex;
   align-items: center;
   gap: var(--space-inline-lg);
@@ -131,13 +147,16 @@
   font-weight: 500;
   letter-spacing: var(--letter-spacing-wider);
   text-transform: uppercase;
-  transition: color var(--duration-hover) var(--easing-expressive),
+  transition:
+    color var(--duration-hover) var(--easing-expressive),
     border-color var(--duration-hover) var(--easing-expressive);
 }
+
 .btnSecondary:hover {
   color: var(--text-default);
   border-color: var(--border-strong);
 }
+
 .btnLabel {
   position: relative;
 }
@@ -152,6 +171,7 @@
   text-transform: uppercase;
   transition: color var(--duration-hover) var(--easing-expressive);
 }
+
 .btnLink:hover {
   color: var(--text-default);
 }
@@ -159,12 +179,11 @@
 .btnSecondary:focus-visible,
 .btnLink:focus-visible {
   outline: var(--stroke-width-focus) solid var(--border-focus);
-  outline-offset: 2px;
+  outline-offset: 2px; /* QA exception: focus offset matches global ring */
 }
 
-/* ---- Experience strip --------------------------------------------------- */
-
 .strip {
+  grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-inline-md);
@@ -184,27 +203,61 @@
   color: var(--text-subtle);
 }
 
-/* ---- Responsive --------------------------------------------------------- */
+@media (max-width: 900px) {
+  .content {
+    grid-template-columns: 1fr;
+  }
+
+  .resume {
+    grid-column: 1;
+    grid-row: auto;
+    justify-self: start;
+  }
+}
+
+@media (min-width: 1600px) {
+  .band {
+    block-size: clamp(
+      560px,
+      34vw,
+      720px
+    ); /* QA exception: avoids panoramic eye-only crop on wide screens */
+  }
+
+  .base,
+  .reveal {
+    object-position: center 42%; /* QA exception: wide crop centers full face */
+  }
+}
 
 @media (max-width: 768px) {
-  .grid {
-    grid-template-columns: 1fr;
-    gap: var(--space-section-sm);
+  .band {
+    block-size: clamp(
+      420px,
+      58svh,
+      620px
+    ); /* QA exception: mobile portrait band height */
   }
+
+  .base,
+  .reveal {
+    object-position: center 14%; /* QA exception: mobile crop preserves face */
+  }
+
+  .content {
+    padding-block-start: var(--space-section-sm);
+    row-gap: var(--space-stack-md);
+  }
+
   .title {
     font-size: var(--font-size-3xl);
     line-height: var(--line-height-3xl);
   }
 }
 
-/* ---- Reduced motion ----------------------------------------------------- */
-
 @media (prefers-reduced-motion: reduce) {
-  .portraitCard {
-    cursor: default;
-  }
-  /* the orange frame is revealed by JS at 50% scroll; ensure no transition */
-  .portraitOrange {
+  .reveal {
+    filter: none;
     transition: none;
   }
 }

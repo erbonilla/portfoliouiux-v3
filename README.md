@@ -65,16 +65,16 @@ Then copy this `src/` into your project (it expects the `@/*` import alias →
 Place these in `public/assets/` (names are referenced verbatim by
 `lib/content.ts` and the section components; see build guide §8):
 
-| File | Used by | Notes |
-|---|---|---|
-| `asset-01-osteoplus-wide-duo.webp` (+ `.png` fallback) | Projects Row 1 | composited real screens |
-| `asset-03-atlan-wide-hero.webp` (+ `.png` fallback) | Projects Row 2 | composited real screens |
-| `asset-05-endurance-coach-teaser-video.webm` (+ `.mp4`) | Projects Row 3 | muted/loop/playsinline |
-| `asset-05-endurance-coach-teaser-poster.jpg` | Projects Row 3 | video poster, carries meaning under reduced motion |
-| `me-grayscale.png` | About | portrait default frame, 1672×941 |
-| `me-orange.png` | About | portrait hover/focus frame, pixel-aligned 1672×941 |
-| `edgar-bonilla-resume.pdf` | About + Contact | EN, `<a download>` |
-| `edgar-bonilla-resume-es.pdf` | About + Contact | ES, `<a download>` |
+| File                                                    | Used by         | Notes                                              |
+| ------------------------------------------------------- | --------------- | -------------------------------------------------- |
+| `asset-01-osteoplus-wide-duo.webp` (+ `.png` fallback)  | Projects Row 1  | composited real screens                            |
+| `asset-03-atlan-wide-hero.webp` (+ `.png` fallback)     | Projects Row 2  | composited real screens                            |
+| `asset-05-endurance-coach-teaser-video.webm` (+ `.mp4`) | Projects Row 3  | muted/loop/playsinline                             |
+| `asset-05-endurance-coach-teaser-poster.jpg`            | Projects Row 3  | video poster, carries meaning under reduced motion |
+| `me-grayscale.png`                                      | About           | portrait default frame, 1672×941                   |
+| `me-orange.png`                                         | About           | portrait hover/focus frame, pixel-aligned 1672×941 |
+| `edgar-bonilla-resume.pdf`                              | About + Contact | EN, `<a download>`                                 |
+| `edgar-bonilla-resume-es.pdf`                           | About + Contact | ES, `<a download>`                                 |
 
 Until these exist the page runs and all motion fires — the media slots just
 render empty. To swap any path, edit `lib/content.ts` (gallery) or the relevant

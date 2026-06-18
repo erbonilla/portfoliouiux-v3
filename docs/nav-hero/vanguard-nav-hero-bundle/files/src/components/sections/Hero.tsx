@@ -64,7 +64,12 @@ export function Hero() {
       const play = () => {
         tl = gsap.timeline();
         tl.set(
-          [eyebrowRef.current, leadRef.current, ctaRef.current, stripRef.current],
+          [
+            eyebrowRef.current,
+            leadRef.current,
+            ctaRef.current,
+            stripRef.current,
+          ],
           { autoAlpha: 0 },
         )
           .set(nameRef.current, { autoAlpha: 0 })
@@ -84,21 +89,23 @@ export function Hero() {
           // 3) reveal the name underneath the cover
           .set(nameRef.current, { autoAlpha: 1 })
           // 4) wipe both blocks away (origin left) -> text exposed
-          .to(
-            [fgRectRef.current, brandRectRef.current],
-            {
-              scaleX: 0,
-              transformOrigin: "left center",
-              duration: 0.5,
-              ease: EASE.power4InOut,
-              stagger: 0.08,
-            },
-          )
+          .to([fgRectRef.current, brandRectRef.current], {
+            scaleX: 0,
+            transformOrigin: "left center",
+            duration: 0.5,
+            ease: EASE.power4InOut,
+            stagger: 0.08,
+          })
           .set([fgRectRef.current, brandRectRef.current], { autoAlpha: 0 })
           // 5) supporting content
           .from(
             eyebrowRef.current,
-            { yPercent: 40, autoAlpha: 0, duration: 0.5, ease: EASE.expressive },
+            {
+              yPercent: 40,
+              autoAlpha: 0,
+              duration: 0.5,
+              ease: EASE.expressive,
+            },
             "<",
           )
           .to(eyebrowRef.current, { autoAlpha: 1, duration: 0 }, "<")

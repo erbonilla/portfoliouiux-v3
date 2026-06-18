@@ -55,6 +55,7 @@ overwriting is safe on an unmodified clone.
 ## File inventory
 
 **New (11)**
+
 - `src/lib/site.ts` — single source of truth for nav/hero copy + links
 - `src/components/ui/ActionButton.tsx` + `.module.css` — orange square CTA, plus animates right→left on hover/focus
 - `src/components/ui/IconSquareButton.tsx` + `.module.css` — orange `+` square, rotates 90° on hover
@@ -63,6 +64,7 @@ overwriting is safe on an unmodified clone.
 - `src/components/layout/MenuOverlay.tsx` + `.module.css` — full-screen accessible menu (dialog, focus-trap, Esc, scroll-lock)
 
 **Edited (8)**
+
 - `src/styles/tokens.css` — `--font-family-code`, `--ease-power4-in-out`, `--z-header/--z-menu`, `--nav-height`, `--border-focus-on-brand`
 - `src/lib/gsap.ts` — `EASE.power4InOut`
 - `src/app/layout.tsx` — JetBrains Mono var + mounts `<SiteHeader/>`
@@ -72,6 +74,7 @@ overwriting is safe on an unmodified clone.
 - `src/components/sections/{About,Projects,Contact}.tsx` — one `id` each for in-page nav
 
 **Rewritten (1)**
+
 - `src/components/sections/Hero.tsx` + `.module.css` — Good-Fella split (eyebrow · name with double-block wipe · masked lead · CTAs · experience strip · melted portrait)
 
 ---

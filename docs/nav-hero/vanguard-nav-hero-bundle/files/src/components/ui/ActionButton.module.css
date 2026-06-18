@@ -59,9 +59,7 @@
   background: var(--surface-control-brand);
   white-space: nowrap;
   /* shifted left so the resting trail-plus reads as the only glyph */
-  transform: translateX(
-    calc(-1 * (var(--size-10) + var(--space-inset-2xs)))
-  );
+  transform: translateX(calc(-1 * (var(--size-10) + var(--space-inset-2xs))));
   transition: transform var(--duration-slow) var(--ease-power4-in-out);
 }
 

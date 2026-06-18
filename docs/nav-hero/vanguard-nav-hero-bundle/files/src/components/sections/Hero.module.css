@@ -145,7 +145,8 @@
   position: relative;
   justify-self: end;
   inline-size: 100%;
-  transform: perspective(1000px) rotateX(var(--ry, 0deg)) rotateY(var(--rx, 0deg));
+  transform: perspective(1000px) rotateX(var(--ry, 0deg))
+    rotateY(var(--rx, 0deg));
   transform-style: preserve-3d;
   transition: transform var(--duration-transition) var(--easing-expressive);
   will-change: transform;

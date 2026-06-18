@@ -9,10 +9,7 @@ export function useParallax(scope: RefObject<HTMLElement | null>) {
       if (prefersReducedMotion() || !scope.current) return;
 
       const root = scope.current;
-      const layers = gsap.utils.toArray<HTMLElement>(
-        "[data-parallax]",
-        root,
-      );
+      const layers = gsap.utils.toArray<HTMLElement>("[data-parallax]", root);
 
       layers.forEach((layer) => {
         const distance = Number(layer.dataset.parallax);
